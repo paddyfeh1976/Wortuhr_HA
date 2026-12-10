@@ -421,6 +421,13 @@ GitHub Actions prüft bei Pushes und Pull Requests:
 - Home Assistant Hassfest
 - HACS-Integrationsvalidierung
 
+## Versionierung und Releases
+
+Jeder Push auf `main` erstellt automatisch ein GitHub-Release. Die Versionsnummer folgt
+SemVer: `feat:` erhöht die Minor-Version, `BREAKING CHANGE:` oder ein Commit-Typ mit `!`
+erhöht die Major-Version, alle anderen Änderungen erhöhen die Patch-Version. Der Workflow
+aktualisiert die Version in `manifest.json` und erstellt dazu passend ein `vMAJOR.MINOR.PATCH`-Tag.
+
 ## Lokalisierung
 
 Die Integration verwendet Home-Assistant-Entity-Übersetzungen. Englisch ist die Quellsprache in `strings.json`; deutsche Übersetzungen stehen in `translations/de.json`.
