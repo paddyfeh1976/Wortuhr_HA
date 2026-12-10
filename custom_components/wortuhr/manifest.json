@@ -1,7 +1,9 @@
 {
   "domain": "wortuhr",
   "name": "Wortuhr",
-  "codeowners": ["@paddyfeh1976"],
+  "codeowners": [
+    "@paddyfeh1976"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/paddyfeh1976/Wortuhr_HA",
   "integration_type": "device",
@@ -9,5 +11,5 @@
   "issue_tracker": "https://github.com/paddyfeh1976/Wortuhr_HA/issues",
   "quality_scale": "custom",
   "requirements": [],
-  "version": "1.0.0"
+  "version": "1.0.1"
 }
