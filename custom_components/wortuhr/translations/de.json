@@ -10,13 +10,14 @@
           "scan_interval": "Abfrageintervall"
         },
         "data_description": {
-          "host": "IP-Adresse oder Hostname der Wortuhr",
-          "scan_interval": "Datenabfrageintervall in Sekunden"
+          "host": "IP-Adresse oder Hostname der Wortuhr, optional mit Port",
+          "scan_interval": "Datenabfrageintervall in Sekunden (5–3600)"
         }
       }
     },
     "error": {
-      "cannot_connect": "Verbindung zur Wortuhr fehlgeschlagen"
+      "cannot_connect": "Verbindung zur Wortuhr fehlgeschlagen",
+      "invalid_host": "Bitte eine gültige IP-Adresse oder einen Hostnamen eingeben, optional mit Port"
     },
     "abort": {
       "already_configured": "Diese Wortuhr ist bereits konfiguriert"

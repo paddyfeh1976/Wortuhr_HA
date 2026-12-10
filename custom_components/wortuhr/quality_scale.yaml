@@ -6,7 +6,7 @@ rules:
     status: todo
     comment: Brand assets exist locally; official brand repository submission is still pending.
   common-modules: todo
-  config-flow-test-coverage: todo
+  config-flow-test-coverage: done
   config-flow: done
   dependency-transparency:
     status: done
@@ -29,7 +29,7 @@ rules:
   runtime-data: todo
   test-before-configure: done
   test-before-setup: done
-  unique-config-entry: todo
+  unique-config-entry: done
 
   # Silver
   action-exceptions: todo

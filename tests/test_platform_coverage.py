@@ -11,6 +11,11 @@ from unittest.mock import AsyncMock, patch
 def _install_homeassistant_stubs() -> None:
     sys.modules.setdefault("homeassistant", types.ModuleType("homeassistant"))
 
+    aiohttp = sys.modules.setdefault("aiohttp", types.ModuleType("aiohttp"))
+
+    if not hasattr(aiohttp, "ClientError"):
+        aiohttp.ClientError = type("ClientError", (Exception,), {})
+
     const = sys.modules.setdefault(
         "homeassistant.const",
         types.ModuleType("homeassistant.const"),
@@ -302,6 +307,33 @@ class DummyHass:
 
 
 class PlatformCoverageTests(unittest.IsolatedAsyncioTestCase):
+    def test_config_flow_normalizes_and_validates_hosts(self):
+        from custom_components.wortuhr.config_flow import _normalize_host
+
+        valid_hosts = {
+            "  Wortuhr.Local. ": "wortuhr.local",
+            "wortuhr.local:8080": "wortuhr.local:8080",
+            "192.168.1.10": "192.168.1.10",
+            "2001:db8::1": "[2001:db8::1]",
+        }
+        for supplied, expected in valid_hosts.items():
+            with self.subTest(host=supplied):
+                self.assertEqual(_normalize_host(supplied), expected)
+
+        invalid_hosts = (
+            "",
+            "http://wortuhr.local",
+            "wortuhr.local/path",
+            "wortuhr.local:",
+            "wortuhr.local:0",
+            "wortuhr.local:invalid",
+            "[invalid-ipv6]",
+            "bad..hostname",
+        )
+        for supplied in invalid_hosts:
+            with self.subTest(host=supplied):
+                self.assertIsNone(_normalize_host(supplied))
+
     async def test_shared_helpers_restore_sync_and_device_info(self):
         from custom_components.wortuhr.helpers import (
             async_sync_linked_light,
@@ -1110,10 +1142,13 @@ class PlatformCoverageTests(unittest.IsolatedAsyncioTestCase):
         flow._check_connection = AsyncMock(return_value=True)
 
         result = await flow.async_step_user(
-            {"host": "192.168.1.10", "scan_interval": 60}
+            {"host": "  Wortuhr.Local. ", "scan_interval": 60}
         )
 
-        self.assertEqual(result["title"], "Wortuhr (192.168.1.10)")
+        self.assertEqual(result["title"], "Wortuhr (wortuhr.local)")
+        self.assertEqual(result["data"]["host"], "wortuhr.local")
+        self.assertEqual(flow._unique_id, "wortuhr.local")
+        flow._check_connection.assert_awaited_once_with("wortuhr.local")
 
         flow._check_connection = AsyncMock(return_value=False)
         result = await flow.async_step_user(
@@ -1121,12 +1156,83 @@ class PlatformCoverageTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(result["errors"]["base"], "cannot_connect")
 
+        flow._check_connection = AsyncMock(return_value=True)
+        with patch.object(
+            flow, "_abort_if_unique_id_configured"
+        ) as abort_if_configured:
+            result = await flow.async_step_user(
+                {"host": "http://192.168.1.10/path", "scan_interval": 60}
+            )
+        self.assertEqual(result["errors"]["base"], "invalid_host")
+        abort_if_configured.assert_not_called()
+        flow._check_connection.assert_not_awaited()
+
+        flow._check_connection = AsyncMock()
+        with (
+            patch.object(
+                flow,
+                "_abort_if_unique_id_configured",
+                side_effect=RuntimeError("already configured"),
+            ),
+            self.assertRaisesRegex(RuntimeError, "already configured"),
+        ):
+            await flow.async_step_user({"host": "192.168.1.10", "scan_interval": 60})
+        flow._check_connection.assert_not_awaited()
+
         result = await flow.async_step_user()
         self.assertEqual(result["step_id"], "user")
 
+        class Response:
+            def __init__(self, status):
+                self.status = status
+
+            async def __aenter__(self):
+                return self
+
+            async def __aexit__(self, exc_type, exc_value, traceback):
+                return None
+
+        class SuccessfulSession:
+            def __init__(self, status=200):
+                self.status = status
+
+            def get(self, url, timeout):
+                self.url = url
+                self.timeout = timeout
+                return Response(self.status)
+
+        session = SuccessfulSession()
+        with patch.object(
+            config_flow_module,
+            "async_get_clientsession",
+            return_value=session,
+        ):
+            self.assertTrue(await type(flow)._check_connection(flow, "[2001:db8::1]"))
+        self.assertEqual(session.url, "http://[2001:db8::1]/apidata")
+        self.assertEqual(session.timeout, 5)
+
+        session = SuccessfulSession(status=503)
+        with patch.object(
+            config_flow_module,
+            "async_get_clientsession",
+            return_value=session,
+        ):
+            self.assertFalse(await type(flow)._check_connection(flow, "192.168.1.10"))
+
+        class TimedOutSession:
+            def get(self, url, timeout):
+                raise TimeoutError
+
+        with patch.object(
+            config_flow_module,
+            "async_get_clientsession",
+            return_value=TimedOutSession(),
+        ):
+            self.assertFalse(await type(flow)._check_connection(flow, "192.168.1.10"))
+
         class BrokenSession:
             def get(self, url, timeout):
-                raise RuntimeError("network")
+                raise config_flow_module.ClientError("network")
 
         with patch.object(
             config_flow_module,

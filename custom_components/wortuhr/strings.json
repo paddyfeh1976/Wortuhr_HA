@@ -10,13 +10,14 @@
           "scan_interval": "Update interval"
         },
         "data_description": {
-          "host": "IP address or hostname of the Wortuhr",
-          "scan_interval": "Data update interval in seconds"
+          "host": "IP address or hostname of the Wortuhr, optionally with a port",
+          "scan_interval": "Data update interval in seconds (5–3600)"
         }
       }
     },
     "error": {
-      "cannot_connect": "Failed to connect to the Wortuhr"
+      "cannot_connect": "Failed to connect to the Wortuhr",
+      "invalid_host": "Enter a valid IP address or hostname, optionally with a port"
     },
     "abort": {
       "already_configured": "This Wortuhr is already configured"

@@ -41,10 +41,11 @@ Eine vollständige Home Assistant Integration zur Steuerung der [Wortuhr](https:
 
 1. Gehe zu **Einstellungen → Geräte & Services → Integrationen**
 2. Klicke auf **"Integration hinzufügen"** und suche **"Wortuhr"**
-3. Gib die **IP-Adresse** deiner Wortuhr ein
+3. Gib die **IP-Adresse oder den Hostnamen** deiner Wortuhr ein (optional mit Port)
 4. Speichere die Integration
 
-> Die Wortuhr-IP muss sich im gleichen Netzwerk wie Home Assistant befinden.
+> Die Wortuhr muss von Home Assistant aus erreichbar sein. Das Abfrageintervall kann
+> zwischen 5 und 3600 Sekunden eingestellt werden (Standard: 60 Sekunden).
 
 ## Unterstützte Services
 
