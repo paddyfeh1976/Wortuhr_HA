@@ -333,16 +333,18 @@ class HostResolutionTests(unittest.TestCase):
 
         self.assertEqual(host, "192.168.1.20")
 
-    def test_host_uses_first_configured_entry(self):
+    def test_host_uses_first_loaded_entry(self):
         from custom_components.wortuhr import services
 
         call = unittest.mock.Mock(data={})
         hass = unittest.mock.Mock()
-        hass.data = {
-            "wortuhr": {
-                "entry-1": {"host": "192.168.1.30"},
-            }
-        }
+        hass.config_entries.async_entries.return_value = [
+            SimpleNamespace(data={"host": "unloaded"}),
+            SimpleNamespace(
+                data={"host": "192.168.1.30"},
+                runtime_data=object(),
+            ),
+        ]
 
         host = services._get_host(hass, call)
 
@@ -353,7 +355,9 @@ class HostResolutionTests(unittest.TestCase):
 
         call = unittest.mock.Mock(data={})
         hass = unittest.mock.Mock()
-        hass.data = {}
+        hass.config_entries.async_entries.return_value = [
+            SimpleNamespace(data={"host": "unloaded"})
+        ]
 
         host = services._get_host(hass, call)
 
@@ -378,8 +382,8 @@ class RegisteredServiceCallbackTests(unittest.IsolatedAsyncioTestCase):
         from custom_components.wortuhr import services
 
         hass = SimpleNamespace(
-            data={},
             services=_DummyServiceRegistry(),
+            config_entries=SimpleNamespace(async_entries=lambda domain: []),
         )
 
         await services.async_setup_services(hass)

@@ -93,7 +93,9 @@ def _install_homeassistant_stubs() -> None:
     )
 
     class ConfigEntry:
-        pass
+        @classmethod
+        def __class_getitem__(cls, item):
+            return cls
 
     config_entries.ConfigEntry = ConfigEntry
 

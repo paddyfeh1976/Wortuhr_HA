@@ -11,7 +11,6 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     CONF_HOST,
     PERCENTAGE,
@@ -29,6 +28,7 @@ from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
 )
 
+from . import WortuhrConfigEntry
 from .const import DOMAIN
 
 
@@ -229,13 +229,12 @@ SENSOR_DESCRIPTIONS: tuple[WortuhrSensorEntityDescription, ...] = (
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    config_entry: ConfigEntry,
+    config_entry: WortuhrConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up Wortuhr sensors based on config entry."""
-    entry_data = hass.data[DOMAIN][config_entry.entry_id]
-    coordinator: DataUpdateCoordinator = entry_data["coordinator"]
-    host = entry_data["data"][CONF_HOST]
+    coordinator = config_entry.runtime_data.coordinator
+    host = config_entry.data[CONF_HOST]
 
     device_info = DeviceInfo(
         identifiers={(DOMAIN, host)},

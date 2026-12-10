@@ -1,6 +1,6 @@
 {
   "name": "Wortuhr",
-  "homeassistant": "2024.1.0",
+  "homeassistant": "2024.6.0",
   "documentation": "https://github.com/paddyfeh1976/Wortuhr_HA",
   "issue_tracker": "https://github.com/paddyfeh1976/Wortuhr_HA/issues",
   "requirements": [],

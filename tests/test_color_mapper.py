@@ -27,7 +27,9 @@ def _install_homeassistant_stubs() -> None:
     config_entries = types.ModuleType("homeassistant.config_entries")
 
     class ConfigEntry:
-        pass
+        @classmethod
+        def __class_getitem__(cls, item):
+            return cls
 
     config_entries.ConfigEntry = ConfigEntry
 
@@ -53,6 +55,10 @@ def _install_homeassistant_stubs() -> None:
     update_coordinator = types.ModuleType("homeassistant.helpers.update_coordinator")
 
     class DataUpdateCoordinator:
+        @classmethod
+        def __class_getitem__(cls, item):
+            return cls
+
         def __init__(self, *args, **kwargs):
             pass
 

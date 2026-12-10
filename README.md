@@ -6,7 +6,7 @@
 
 Eine vollständige Home Assistant Integration zur Steuerung der [Wortuhr](https://www.wortuhr.daniel-stingl.de/) über die HTTP-API.
 
-**Version:** 1.0.0 | **Benötigt:** Home Assistant 2024.1.0+
+**Benötigt:** Home Assistant 2024.6.0+
 
 ## Features
 

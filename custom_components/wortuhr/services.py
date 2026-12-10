@@ -1,3 +1,4 @@
+import logging
 from urllib.parse import urlencode
 
 from homeassistant.const import CONF_HOST
@@ -5,8 +6,6 @@ from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import DOMAIN
-
-import logging
 
 # Logger für diese Datei initialisieren
 _LOGGER = logging.getLogger(__name__)
@@ -163,10 +162,9 @@ def _get_host(hass: HomeAssistant, call: ServiceCall) -> str:
         return call.data[CONF_HOST]
     
     # Sonst: Erste konfigurierte Host-IP verwenden
-    entries = hass.data.get(DOMAIN, {})
-    if entries:
-        first_entry_data = next(iter(entries.values()))
-        return first_entry_data.get(CONF_HOST, DEFAULT_HOST)
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        if hasattr(entry, "runtime_data"):
+            return entry.data.get(CONF_HOST, DEFAULT_HOST)
     
     return DEFAULT_HOST
 

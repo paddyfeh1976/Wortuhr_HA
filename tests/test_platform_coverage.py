@@ -63,7 +63,9 @@ def _install_homeassistant_stubs() -> None:
     )
 
     class ConfigEntry:
-        pass
+        @classmethod
+        def __class_getitem__(cls, item):
+            return cls
 
     class ConfigFlow:
         domain = ""
@@ -206,6 +208,10 @@ def _install_homeassistant_stubs() -> None:
     class DataUpdateCoordinator:
         instances: ClassVar[list[object]] = []
 
+        @classmethod
+        def __class_getitem__(cls, item):
+            return cls
+
         def __init__(self, *args, **kwargs):
             self.name = "wortuhr"
             self.data = {}
@@ -303,6 +309,7 @@ class DummyHass:
         self.config_entries = SimpleNamespace(
             async_forward_entry_setups=AsyncMock(),
             async_unload_platforms=AsyncMock(return_value=True),
+            async_entries=lambda domain: [],
         )
 
 
@@ -608,6 +615,12 @@ class PlatformCoverageTests(unittest.IsolatedAsyncioTestCase):
             result = await integration.async_setup_entry(hass, entry)
 
         self.assertTrue(result)
+        self.assertIsInstance(entry.runtime_data, integration.WortuhrRuntimeData)
+        self.assertIsInstance(
+            entry.runtime_data.coordinator,
+            integration.DataUpdateCoordinator,
+        )
+        self.assertNotIn("wortuhr", hass.data)
         unload_result = await integration.async_unload_entry(hass, entry)
         self.assertTrue(unload_result)
 
@@ -783,13 +796,11 @@ class PlatformCoverageTests(unittest.IsolatedAsyncioTestCase):
             fromlist=["async_setup_entry"],
         )
         hass = DummyHass()
-        hass.data["wortuhr"] = {
-            "entry-1": {
-                "coordinator": SimpleNamespace(name="wortuhr", data={}),
-                "data": {"host": "192.168.1.10"},
-            }
-        }
-        await sensor_module.async_setup_entry(hass, DummyEntry(), add_entities)
+        entry = DummyEntry()
+        entry.runtime_data = SimpleNamespace(
+            coordinator=SimpleNamespace(name="wortuhr", data={})
+        )
+        await sensor_module.async_setup_entry(hass, entry, add_entities)
 
         self.assertGreater(len(added), 10)
 
