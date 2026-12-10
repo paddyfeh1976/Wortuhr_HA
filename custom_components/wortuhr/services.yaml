@@ -5,7 +5,9 @@ show_text:
     host:
       name: Host
       description: IP-Adresse oder Hostname der Wortuhr.
-      example: 192.168.178.50
+      required: false
+      selector:
+        text:
     text:
       name: Text
       description: Der anzuzeigende Text.
@@ -24,6 +26,12 @@ show_event:
   name: Event anzeigen
   description: Startet eine Event-Anzeige mit Vor-/Nachanimation, Text, Audio und Farbe.
   fields:
+    host:
+      name: Host
+      description: IP-Adresse oder Hostname der Wortuhr.
+      required: false
+      selector:
+        text:
     text:
       name: Text
       description: Der Event-Text, der über die Uhr laufen soll.
@@ -67,6 +75,11 @@ show_event:
 play_audio:
   fields:
     host:
+      name: Host
+      description: IP-Adresse oder Hostname der Wortuhr.
+      required: false
+      selector:
+        text:
     soundfile:
       required: true
       example: 819
@@ -76,6 +89,11 @@ play_audio:
 set_mode:
   fields:
     host:
+      name: Host
+      description: IP-Adresse oder Hostname der Wortuhr.
+      required: false
+      selector:
+        text:
     mode:
       required: true
       example: 2
@@ -85,19 +103,40 @@ set_mode:
 reboot:
   fields:
     host:
+      name: Host
+      description: IP-Adresse oder Hostname der Wortuhr.
+      required: false
+      selector:
+        text:
 
 wifi_reset:
   fields:
     host:
+      name: Host
+      description: IP-Adresse oder Hostname der Wortuhr.
+      required: false
+      selector:
+        text:
 
 mp3_reset:
   fields:
     host:
+      name: Host
+      description: IP-Adresse oder Hostname der Wortuhr.
+      required: false
+      selector:
+        text:
 
 notify:
   name: Nachricht senden
   description: Sendet eine Nachricht an die Wortuhr über die Notify-Plattform.
   fields:
+    host:
+      name: Host
+      description: IP-Adresse oder Hostname der Wortuhr.
+      required: false
+      selector:
+        text:
     message:
       name: Nachricht
       description: Der Text, der auf der Wortuhr angezeigt werden soll.
