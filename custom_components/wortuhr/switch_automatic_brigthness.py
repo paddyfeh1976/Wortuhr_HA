@@ -1,17 +1,21 @@
 """Switch entity for Wortuhr auto brightness."""
+
 from __future__ import annotations
 
 from typing import Any
+
 from homeassistant.components.switch import SwitchEntity
-from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, STATE_ON, EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.restore_state import RestoreEntity
 
-from .const import DOMAIN
+from .entity import WortuhrEntity
+from .helpers import build_device_info
 from .services import async_set_setting
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -19,17 +23,13 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     host = config_entry.data.get(CONF_HOST)
-    device_info = DeviceInfo(
-        identifiers={(DOMAIN, host)},
-        name="Wortuhr",
-        manufacturer="Wortuhr",
-        model="HTTP API",
-        configuration_url=f"http://{host}",
+    device_info = build_device_info(host)
+    async_add_entities(
+        [WortuhrAutoBrightnessSwitch(hass, config_entry, device_info, host)]
     )
-    async_add_entities([WortuhrAutoBrightnessSwitch(hass, config_entry, device_info, host)])
 
-class WortuhrAutoBrightnessSwitch(SwitchEntity, RestoreEntity):
-    _attr_has_entity_name = True
+
+class WortuhrAutoBrightnessSwitch(WortuhrEntity, SwitchEntity, RestoreEntity):
     _attr_translation_key = "automatic_brightness"
     _attr_icon = "mdi:brightness-auto"
     _attr_entity_category = EntityCategory.CONFIG
@@ -43,7 +43,7 @@ class WortuhrAutoBrightnessSwitch(SwitchEntity, RestoreEntity):
     ) -> None:
         self.hass = hass
         self._host = host
-        self._attr_device_info = device_info
+        self._set_device_info(device_info)
         self._attr_unique_id = f"wortuhr_auto_brightness_{config_entry.entry_id}"
         self._is_on = False
 
@@ -51,13 +51,13 @@ class WortuhrAutoBrightnessSwitch(SwitchEntity, RestoreEntity):
         """Wird aufgerufen, wenn die Entität zu Home Assistant hinzugefügt wurde."""
         # Wichtig: Immer die Basisklassen-Methode aufrufen
         await super().async_added_to_hass()
-        
+
         # 1. Letzten Status wiederherstellen (falls verfügbar)
         last_state = await self.async_get_last_state()
         if last_state is not None:
-            self._is_on = last_state.state == STATE_ON   
+            self._is_on = last_state.state == STATE_ON
 
-        # 2. Hier könntest du auch z. B. Dispatcher-Signale oder Webhook-Event          
+        # 2. Hier könntest du auch z. B. Dispatcher-Signale oder Webhook-Event
 
     @property
     def is_on(self) -> bool:

@@ -103,6 +103,14 @@ def _install_homeassistant_stubs() -> None:
         "homeassistant.helpers",
         types.ModuleType("homeassistant.helpers"),
     )
+    entity = types.ModuleType("homeassistant.helpers.entity")
+
+    class Entity:
+        pass
+
+    entity.Entity = Entity
+    sys.modules.setdefault("homeassistant.helpers.entity", entity)
+
     restore_state = types.ModuleType("homeassistant.helpers.restore_state")
 
     class RestoreEntity:

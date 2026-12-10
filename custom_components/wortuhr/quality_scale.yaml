@@ -4,8 +4,8 @@ rules:
   appropriate-polling: done
   brands:
     status: todo
-    comment: Brand assets exist locally; official brand repository submission is still pending.
-  common-modules: todo
+    comment: Local assets are bundled, but the official Brands repository entry is still required.
+  common-modules: done
   config-flow-test-coverage: done
   config-flow: done
   dependency-transparency:
@@ -17,7 +17,7 @@ rules:
     comment: The integration does not implement device or automation triggers/conditions.
   docs-high-level-description: done
   docs-installation-instructions: done
-  docs-removal-instructions: todo
+  docs-removal-instructions: done
   docs-triggers:
     status: exempt
     comment: The integration does not implement triggers.

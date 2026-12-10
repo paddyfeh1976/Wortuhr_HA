@@ -13,6 +13,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 
 from .const import LED_CHANGE_OPTIONS
+from .entity import WortuhrEntity
 from .helpers import build_device_info, restore_option
 from .services import async_set_setting
 
@@ -29,8 +30,7 @@ async def async_setup_entry(
     async_add_entities([WortuhrLedChangeSelect(hass, config_entry, device_info, host)])
 
 
-class WortuhrLedChangeSelect(SelectEntity, RestoreEntity):
-    _attr_has_entity_name = True
+class WortuhrLedChangeSelect(WortuhrEntity, SelectEntity, RestoreEntity):
     _attr_translation_key = "led_change"
     _attr_options: ClassVar[list[str]] = list(LED_CHANGE_OPTIONS.keys())
     _attr_icon = "mdi:led-strip"
@@ -45,7 +45,7 @@ class WortuhrLedChangeSelect(SelectEntity, RestoreEntity):
     ) -> None:
         self.hass = hass
         self.config_entry = config_entry
-        self._attr_device_info = device_info
+        self._set_device_info(device_info)
         self._host = host
         self._attr_unique_id = f"wortuhr_led_change_select_{config_entry.entry_id}"
 

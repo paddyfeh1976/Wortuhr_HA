@@ -23,13 +23,12 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.update_coordinator import (
-    CoordinatorEntity,
-    DataUpdateCoordinator,
-)
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import WortuhrConfigEntry
-from .const import DOMAIN
+from .coordinator import WortuhrCoordinator
+from .entity import WortuhrEntity
+from .helpers import build_device_info
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -236,13 +235,7 @@ async def async_setup_entry(
     coordinator = config_entry.runtime_data.coordinator
     host = config_entry.data[CONF_HOST]
 
-    device_info = DeviceInfo(
-        identifiers={(DOMAIN, host)},
-        name="Wortuhr",
-        manufacturer="Wortuhr",
-        model="HTTP API",
-        configuration_url=f"http://{host}",
-    )
+    device_info = build_device_info(host)
 
     # Erstelle alle Entitäten aus den Definitionen
     entities = [
@@ -253,20 +246,20 @@ async def async_setup_entry(
     async_add_entities(entities)
 
 
-class WortuhrSensorEntity(CoordinatorEntity, SensorEntity):
+class WortuhrSensorEntity(WortuhrEntity, CoordinatorEntity, SensorEntity):
     """Repräsentation eines Wortuhr Sensors."""
 
     entity_description: WortuhrSensorEntityDescription
 
     def __init__(
         self,
-        coordinator: DataUpdateCoordinator,
+        coordinator: WortuhrCoordinator,
         description: WortuhrSensorEntityDescription,
         device_info: DeviceInfo,
     ) -> None:
         super().__init__(coordinator)
         self.entity_description = description
-        self._attr_device_info = device_info
+        self._set_device_info(device_info)
         # Eindeutige ID generieren
         self._attr_unique_id = f"{coordinator.name}_{description.key}"
 

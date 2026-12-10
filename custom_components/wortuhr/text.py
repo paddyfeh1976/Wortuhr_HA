@@ -9,8 +9,9 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN
-from .text_background_color_picker import WortuhrBackgroundColorPicker
+from .entity import WortuhrEntity
+from .helpers import build_device_info
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -20,13 +21,7 @@ async def async_setup_entry(
     """Set up Wortuhr text entity."""
     host = config_entry.data.get(CONF_HOST)
 
-    device_info = DeviceInfo(
-        identifiers={(DOMAIN, host)},
-        name="Wortuhr",
-        manufacturer="Wortuhr",
-        model="HTTP API",
-        configuration_url=f"http://{host}",
-    )
+    device_info = build_device_info(host)
 
     async_add_entities(
         [
@@ -35,10 +30,9 @@ async def async_setup_entry(
     )
 
 
-class WortuhrMessageText(TextEntity):
+class WortuhrMessageText(WortuhrEntity, TextEntity):
     """Text entity to hold a message for show_text."""
 
-    _attr_has_entity_name = True
     _attr_translation_key = "message_text"
     _attr_entity_category = EntityCategory.CONFIG
 
@@ -51,7 +45,7 @@ class WortuhrMessageText(TextEntity):
     ) -> None:
         self.hass = hass
         self.config_entry = config_entry
-        self._attr_device_info = device_info
+        self._set_device_info(device_info)
         self._host = host
         self._attr_unique_id = f"wortuhr_message_text_{config_entry.entry_id}"
         self._native_value: str = ""

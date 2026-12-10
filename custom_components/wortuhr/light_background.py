@@ -13,6 +13,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.util.color import color_rgb_to_hex
 
+from .entity import WortuhrEntity
 from .helpers import async_get_entity_id_by_unique_id, build_device_info
 from .services import async_set_background_color
 
@@ -42,8 +43,7 @@ async def async_setup_entry(
     async_add_entities([WortuhrBackgroundLight(hass, config_entry, device_info, host)])
 
 
-class WortuhrBackgroundLight(LightEntity, RestoreEntity):
-    _attr_has_entity_name = True
+class WortuhrBackgroundLight(WortuhrEntity, LightEntity, RestoreEntity):
     _attr_translation_key = "background_light"
     _attr_icon = "mdi:led-strip"
 
@@ -59,7 +59,7 @@ class WortuhrBackgroundLight(LightEntity, RestoreEntity):
     ) -> None:
         self.hass = hass
         self._host = host
-        self._attr_device_info = device_info
+        self._set_device_info(device_info)
         self._entry_id = config_entry.entry_id
         self._attr_unique_id = f"wortuhr_background_light_{self._entry_id}"
         self._is_on = True

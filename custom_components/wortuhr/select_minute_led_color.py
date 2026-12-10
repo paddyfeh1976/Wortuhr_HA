@@ -13,6 +13,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 
 from .const import COLOR_OPTIONS
+from .entity import WortuhrEntity
 from .helpers import build_device_info, restore_option
 from .services import async_set_setting
 
@@ -31,8 +32,7 @@ async def async_setup_entry(
     )
 
 
-class WortuhrMinuteLedColorSelect(SelectEntity, RestoreEntity):
-    _attr_has_entity_name = True
+class WortuhrMinuteLedColorSelect(WortuhrEntity, SelectEntity, RestoreEntity):
     _attr_translation_key = "minute_led_color"
     _attr_options: ClassVar[list[str]] = list(COLOR_OPTIONS.keys())
     _attr_icon = "mdi:led-strip"
@@ -47,7 +47,7 @@ class WortuhrMinuteLedColorSelect(SelectEntity, RestoreEntity):
     ) -> None:
         self.hass = hass
         self.config_entry = config_entry
-        self._attr_device_info = device_info
+        self._set_device_info(device_info)
         self._host = host
         self._attr_unique_id = (
             f"wortuhr_minute_led_color_select_{config_entry.entry_id}"

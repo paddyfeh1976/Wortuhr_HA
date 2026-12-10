@@ -112,6 +112,10 @@ def _install_homeassistant_stubs() -> None:
         def async_write_ha_state(self):
             return None
 
+    entity = types.ModuleType("homeassistant.helpers.entity")
+    entity.Entity = BaseEntity
+    sys.modules.setdefault("homeassistant.helpers.entity", entity)
+
     for platform in ("button", "light", "select", "switch", "text", "notify"):
         module = types.ModuleType(f"homeassistant.components.{platform}")
         class_name = {
@@ -618,7 +622,7 @@ class PlatformCoverageTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsInstance(entry.runtime_data, integration.WortuhrRuntimeData)
         self.assertIsInstance(
             entry.runtime_data.coordinator,
-            integration.DataUpdateCoordinator,
+            integration.WortuhrCoordinator,
         )
         self.assertNotIn("wortuhr", hass.data)
         unload_result = await integration.async_unload_entry(hass, entry)
@@ -630,7 +634,9 @@ class PlatformCoverageTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_integration_api_error_is_wrapped(self):
         import custom_components.wortuhr as integration
+        import custom_components.wortuhr.coordinator as coordinator_module
 
+        coordinator_module = importlib.reload(coordinator_module)
         integration = importlib.reload(integration)
 
         class ErrorResponse:
@@ -658,7 +664,7 @@ class PlatformCoverageTests(unittest.IsolatedAsyncioTestCase):
                 "async_setup_services",
                 new=AsyncMock(),
             ),
-            self.assertRaises(integration.UpdateFailed),
+            self.assertRaises(coordinator_module.UpdateFailed),
         ):
             await integration.async_setup_entry(hass, DummyEntry())
 

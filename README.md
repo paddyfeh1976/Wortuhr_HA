@@ -37,6 +37,19 @@ Eine vollständige Home Assistant Integration zur Steuerung der [Wortuhr](https:
 2. Kopiere `custom_components/wortuhr` nach `config/custom_components/wortuhr`
 3. Starte Home Assistant neu
 
+## Integration entfernen
+
+1. Öffne **Einstellungen → Geräte & Dienste → Integrationen**.
+2. Wähle **Wortuhr** und entferne den Eintrag. Dadurch werden die Integration und
+   ihre Entitäten aus Home Assistant entfernt.
+3. Bei einer HACS-Installation kannst du die Integration anschließend in HACS
+   deinstallieren. Bei einer manuellen Installation lösche
+   `custom_components/wortuhr` aus deinem Home-Assistant-Konfigurationsverzeichnis.
+4. Starte Home Assistant neu, wenn du die Dateien manuell gelöscht hast.
+
+Die Wortuhr selbst wird dadurch nicht zurückgesetzt. Ihre Firmware-Einstellungen
+und sonstigen Gerätekonfigurationen bleiben unverändert.
+
 ## Konfiguration
 
 1. Gehe zu **Einstellungen → Geräte & Services → Integrationen**

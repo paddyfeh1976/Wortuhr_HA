@@ -7,11 +7,11 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN
-from .services import async_reboot, async_mp3_reset, async_wifi_reset
-from .button_message import WortuhrShowMessageButton
 from .button_event import WortuhrShowEventButton
-
+from .button_message import WortuhrShowMessageButton
+from .entity import WortuhrEntity
+from .helpers import build_device_info
+from .services import async_mp3_reset, async_reboot, async_wifi_reset
 
 
 async def async_setup_entry(
@@ -22,13 +22,7 @@ async def async_setup_entry(
     """Set up button entities for Wortuhr."""
     host = config_entry.data.get(CONF_HOST)
 
-    device_info = DeviceInfo(
-        identifiers={(DOMAIN, host)},
-        name="Wortuhr",
-        manufacturer="Wortuhr",
-        model="HTTP API",
-        configuration_url=f"http://{host}",
-    )
+    device_info = build_device_info(host)
 
     buttons = [
         WortuhrRebootButton(hass, config_entry, device_info, host),
@@ -41,10 +35,8 @@ async def async_setup_entry(
     async_add_entities(buttons)
 
 
-class WortuhrButton(ButtonEntity):
+class WortuhrButton(WortuhrEntity, ButtonEntity):
     """Base class for Wortuhr button entities."""
-
-    _attr_has_entity_name = True
 
     def __init__(
         self,
@@ -58,7 +50,8 @@ class WortuhrButton(ButtonEntity):
         self.config_entry = config_entry
         self._device_info = device_info
         self._host = host
-        self._attr_device_info = device_info
+        self._set_device_info(device_info)
+
 
 class WortuhrRebootButton(WortuhrButton):
     """Button entity for rebooting Wortuhr."""
@@ -80,6 +73,7 @@ class WortuhrRebootButton(WortuhrButton):
     async def async_press(self) -> None:
         """Handle button press."""
         await async_reboot(self.hass, self._host)
+
 
 class WortuhrWiFiResetButton(WortuhrButton):
     """Button entity for WiFi reset."""

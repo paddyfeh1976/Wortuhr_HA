@@ -16,6 +16,8 @@ def _install_homeassistant_stubs() -> None:
     const = types.ModuleType("homeassistant.const")
     const.CONF_HOST = "host"
     const.CONF_SCAN_INTERVAL = "scan_interval"
+    const.STATE_OFF = "off"
+    const.STATE_ON = "on"
 
     class _Platform:
         BUTTON = "button"
@@ -54,6 +56,22 @@ def _install_homeassistant_stubs() -> None:
     config_entries.ConfigEntry = ConfigEntry
 
     helpers = types.ModuleType("homeassistant.helpers")
+    entity = types.ModuleType("homeassistant.helpers.entity")
+
+    class Entity:  # pragma: no cover - simple stub
+        pass
+
+    entity.Entity = Entity
+    device_registry = types.ModuleType("homeassistant.helpers.device_registry")
+
+    class DeviceInfo(dict):  # pragma: no cover - simple stub
+        pass
+
+    device_registry.DeviceInfo = DeviceInfo
+    entity_registry = types.ModuleType("homeassistant.helpers.entity_registry")
+    entity_registry.async_get = lambda hass: SimpleNamespace(
+        async_get_entity_id=lambda *args: None
+    )
     aiohttp_client = types.ModuleType("homeassistant.helpers.aiohttp_client")
     aiohttp_client.async_get_clientsession = lambda hass: object()
 
@@ -65,10 +83,11 @@ def _install_homeassistant_stubs() -> None:
             return cls
 
         def __init__(self, *args, **kwargs):
-            pass
+            self.update_method = kwargs.get("update_method")
 
         async def async_config_entry_first_refresh(self):
-            return None
+            if self.update_method:
+                await self.update_method()
 
     class UpdateFailed(Exception):
         pass
@@ -88,9 +107,16 @@ def _install_homeassistant_stubs() -> None:
     sys.modules.setdefault("homeassistant.core", core)
     sys.modules.setdefault("homeassistant.config_entries", config_entries)
     sys.modules.setdefault("homeassistant.helpers", helpers)
+    sys.modules.setdefault("homeassistant.helpers.entity", entity)
+    sys.modules.setdefault("homeassistant.helpers.device_registry", device_registry)
+    sys.modules.setdefault("homeassistant.helpers.entity_registry", entity_registry)
     sys.modules.setdefault("homeassistant.helpers.aiohttp_client", aiohttp_client)
-    sys.modules.setdefault("homeassistant.helpers.update_coordinator", update_coordinator)
-    sys.modules.setdefault("homeassistant.components", types.ModuleType("homeassistant.components"))
+    sys.modules.setdefault(
+        "homeassistant.helpers.update_coordinator", update_coordinator
+    )
+    sys.modules.setdefault(
+        "homeassistant.components", types.ModuleType("homeassistant.components")
+    )
     sys.modules.setdefault("homeassistant.components.notify", notify)
 
 
@@ -118,7 +144,9 @@ class NotifyEntityTests(unittest.IsolatedAsyncioTestCase):
         entity = module.WortuhrNotificationEntity(hass=object(), entry=entry)
 
         self.assertEqual(entity.entity_id, "notify.wortuhr")
-        self.assertEqual(entity.device_info["identifiers"], {(module.DOMAIN, "192.168.1.10")})
+        self.assertEqual(
+            entity.device_info["identifiers"], {(module.DOMAIN, "192.168.1.10")}
+        )
 
     async def test_send_message_uses_show_text(self) -> None:
         import custom_components.wortuhr.notify as notify_module
@@ -129,8 +157,12 @@ class NotifyEntityTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(entity.entity_id, "notify.wortuhr")
 
-        with patch.object(module, "async_show_text", new=AsyncMock(return_value="ok")) as mocked:
-            await entity.async_send_message("hello world", title="Title", data={"color": 5, "buzzer": 1})
+        with patch.object(
+            module, "async_show_text", new=AsyncMock(return_value="ok")
+        ) as mocked:
+            await entity.async_send_message(
+                "hello world", title="Title", data={"color": 5, "buzzer": 1}
+            )
 
         mocked.assert_awaited_once_with(
             entity.hass,

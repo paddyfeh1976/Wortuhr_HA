@@ -13,6 +13,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 
 from .const import BACKGROUND_OPTIONS
+from .entity import WortuhrEntity
 from .helpers import (
     async_sync_linked_light,
     build_device_info,
@@ -35,8 +36,7 @@ async def async_setup_entry(
     )
 
 
-class WortuhrBackgroundOptionSelect(SelectEntity, RestoreEntity):
-    _attr_has_entity_name = True
+class WortuhrBackgroundOptionSelect(WortuhrEntity, SelectEntity, RestoreEntity):
     _attr_translation_key = "background_option"
     _attr_options: ClassVar[list[str]] = list(BACKGROUND_OPTIONS.keys())
     _attr_icon = "mdi:led-strip"
@@ -51,7 +51,7 @@ class WortuhrBackgroundOptionSelect(SelectEntity, RestoreEntity):
     ) -> None:
         self.hass = hass
         self.config_entry = config_entry
-        self._attr_device_info = device_info
+        self._set_device_info(device_info)
         self._entry_id = config_entry.entry_id
         self._host = host
         self._attr_unique_id = f"wortuhr_background_option_{self._entry_id}"

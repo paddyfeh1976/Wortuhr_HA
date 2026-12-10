@@ -9,7 +9,9 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, EVENT_ANIMATION_OPTIONS
+from .const import EVENT_ANIMATION_OPTIONS
+from .entity import WortuhrEntity
+from .helpers import build_device_info
 
 
 async def async_setup_entry(
@@ -19,19 +21,14 @@ async def async_setup_entry(
 ) -> None:
     host = config_entry.data.get(CONF_HOST)
 
-    device_info = DeviceInfo(
-        identifiers={(DOMAIN, host)},
-        name="Wortuhr",
-        manufacturer="Wortuhr",
-        model="HTTP API",
-        configuration_url=f"http://{host}",
+    device_info = build_device_info(host)
+
+    async_add_entities(
+        [WortuhrPostAnimationSelect(hass, config_entry, device_info, host)]
     )
 
-    async_add_entities([WortuhrPostAnimationSelect(hass, config_entry, device_info, host)])
 
-
-class WortuhrPostAnimationSelect(SelectEntity):
-    _attr_has_entity_name = True
+class WortuhrPostAnimationSelect(WortuhrEntity, SelectEntity):
     _attr_translation_key = "event_post_animation"
     _attr_entity_category = EntityCategory.CONFIG
     _attr_options = list(EVENT_ANIMATION_OPTIONS.keys())
@@ -46,7 +43,7 @@ class WortuhrPostAnimationSelect(SelectEntity):
     ) -> None:
         self.hass = hass
         self.config_entry = config_entry
-        self._attr_device_info = device_info
+        self._set_device_info(device_info)
         self._host = host
         self._attr_unique_id = f"wortuhr_post_animation_select_{config_entry.entry_id}"
         self._current = " "

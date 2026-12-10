@@ -6,37 +6,44 @@ from homeassistant.components.button import ButtonEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import COLOR_OPTIONS, DOMAIN
+from .entity import WortuhrEntity
+from .helpers import build_device_info
 from .services import async_show_text
 
 
-async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
+async def async_setup_entry(
+    hass: HomeAssistant,
+    config_entry: ConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
     host = config_entry.data.get(CONF_HOST)
 
-    device_info = DeviceInfo(
-        identifiers={(DOMAIN, host)},
-        name="Wortuhr",
-        manufacturer="Wortuhr",
-        model="HTTP API",
-        configuration_url=f"http://{host}",
+    device_info = build_device_info(host)
+
+    async_add_entities(
+        [WortuhrShowMessageButton(hass, config_entry, device_info, host)]
     )
 
-    async_add_entities([WortuhrShowMessageButton(hass, config_entry, device_info, host)])
 
-
-class WortuhrShowMessageButton(ButtonEntity):
-    _attr_has_entity_name = True
+class WortuhrShowMessageButton(WortuhrEntity, ButtonEntity):
     _attr_translation_key = "show_message"
     _attr_icon = "mdi:message-text"
 
-    def __init__(self, hass: HomeAssistant, config_entry: ConfigEntry, device_info: DeviceInfo, host: str) -> None:
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        config_entry: ConfigEntry,
+        device_info: DeviceInfo,
+        host: str,
+    ) -> None:
         self.hass = hass
         self.config_entry = config_entry
-        self._attr_device_info = device_info
+        self._set_device_info(device_info)
         self._host = host
         self._attr_unique_id = f"wortuhr_show_message_{config_entry.entry_id}"
 

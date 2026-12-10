@@ -9,6 +9,8 @@ from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN
+from .entity import WortuhrEntity
+from .helpers import build_device_info
 from .services import async_show_text
 
 _LOGGER = logging.getLogger(__name__)
@@ -23,18 +25,17 @@ async def async_setup_entry(
     async_add_entities([WortuhrNotificationEntity(hass, entry)], True)
 
 
-class WortuhrNotificationEntity(NotifyEntity):
+class WortuhrNotificationEntity(WortuhrEntity, NotifyEntity):
     """Notify entity that forwards messages to the Wortuhr show_text endpoint."""
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self.hass = hass
-        self._entry = entry
         self._host = entry.data.get(CONF_HOST, "")
         self._attr_translation_key = "notify"
         self._attr_unique_id = f"{DOMAIN}_{entry.entry_id}_notify"
         self._attr_entity_id = f"notify.{DOMAIN}"
-        self._attr_has_entity_name = True
         self._attr_should_poll = False
+        self._set_device_info(build_device_info(self._host))
 
     @property
     def entity_id(self) -> str:
@@ -47,16 +48,6 @@ class WortuhrNotificationEntity(NotifyEntity):
     @property
     def available(self) -> bool:
         return bool(self._host)
-
-    @property
-    def device_info(self) -> dict[str, Any]:
-        return {
-            "identifiers": {(DOMAIN, self._host or self._entry.entry_id)},
-            "name": "Wortuhr",
-            "manufacturer": "Wortuhr",
-            "model": "HTTP API",
-            "configuration_url": f"http://{self._host}" if self._host else None,
-        }
 
     async def async_send_message(
         self,

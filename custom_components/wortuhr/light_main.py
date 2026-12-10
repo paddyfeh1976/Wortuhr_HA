@@ -1,35 +1,38 @@
 """Light entity for Wortuhr brightness control."""
+
 from __future__ import annotations
 
+import logging
 import math
 from typing import Any
+
 from homeassistant.components.light import (
-    LightEntity, 
-    ColorMode, 
-    ATTR_BRIGHTNESS, 
+    ATTR_BRIGHTNESS,
     ATTR_EFFECT,
     ATTR_RGB_COLOR,
-    LightEntityFeature
+    ColorMode,
+    LightEntity,
+    LightEntityFeature,
 )
-from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_HOST, STATE_ON, STATE_OFF
+from homeassistant.const import CONF_HOST, STATE_OFF, STATE_ON
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.util.color import brightness_to_value
 
-from .const import DOMAIN, MODE_OPTIONS
-from .services import async_set_mode, async_set_setting, async_set_settings
 from .color_mapper import WortuhrColorMapper
-from .helpers import async_get_entity_id_by_unique_id
-
-import logging
+from .const import MODE_OPTIONS
+from .entity import WortuhrEntity
+from .helpers import async_get_entity_id_by_unique_id, build_device_info
+from .services import async_set_mode, async_set_setting, async_set_settings
 
 # Logger für diese Datei initialisieren
 _LOGGER = logging.getLogger(__name__)
 
 BRIGHTNESS_SCALE = (1, 100)  # Wortuhr brightness scale from 1 to 100
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -37,17 +40,11 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     host = config_entry.data.get(CONF_HOST)
-    device_info = DeviceInfo(
-        identifiers={(DOMAIN, host)},
-        name="Wortuhr",
-        manufacturer="Wortuhr",
-        model="HTTP API",
-        configuration_url=f"http://{host}",
-    )
+    device_info = build_device_info(host)
     async_add_entities([WortuhrMainLight(hass, config_entry, device_info, host)])
 
-class WortuhrMainLight(LightEntity, RestoreEntity):
-    _attr_has_entity_name = True
+
+class WortuhrMainLight(WortuhrEntity, LightEntity, RestoreEntity):
     _attr_translation_key = "main_light"
     _attr_color_mode = ColorMode.RGB
     _attr_supported_color_modes = {ColorMode.RGB}
@@ -63,10 +60,10 @@ class WortuhrMainLight(LightEntity, RestoreEntity):
     ) -> None:
         self.hass = hass
         self._host = host
-        self._attr_device_info = device_info
+        self._set_device_info(device_info)
         self._entry_id = config_entry.entry_id
         self._attr_unique_id = f"wortuhr_main_{self._entry_id}"
-        self._brightness = 127 # Startwert (entspricht ca 50%)
+        self._brightness = 127  # Startwert (entspricht ca 50%)
         self._is_on = True
         self._effect = "Zeit (Uhr)"
 
@@ -78,23 +75,23 @@ class WortuhrMainLight(LightEntity, RestoreEntity):
         """Wird aufgerufen, wenn die Entität zu Home Assistant hinzugefügt wurde."""
         # Wichtig: Immer die Basisklassen-Methode aufrufen
         await super().async_added_to_hass()
-        
+
         # 1. Letzten Status wiederherstellen (falls verfügbar)
         last_state = await self.async_get_last_state()
         if last_state is not None:
-            self._is_on = last_state.state == STATE_ON   
+            self._is_on = last_state.state == STATE_ON
 
             # Hier wird die Helligkeit aus den Attributen des letzten Zustands geladen
             if ATTR_BRIGHTNESS in last_state.attributes:
-                self._brightness = last_state.attributes[ATTR_BRIGHTNESS]    
+                self._brightness = last_state.attributes[ATTR_BRIGHTNESS]
 
             # Effekt/Modus-Text wiederherstellen
             if ATTR_EFFECT in last_state.attributes:
-                self._effect = last_state.attributes[ATTR_EFFECT]                        
+                self._effect = last_state.attributes[ATTR_EFFECT]
 
             if ATTR_RGB_COLOR in last_state.attributes:
                 self._rgb_color = last_state.attributes[ATTR_RGB_COLOR]
-        # 2. Hier könntest du auch z. B. Dispatcher-Signale oder Webhook-Event           
+        # 2. Hier könntest du auch z. B. Dispatcher-Signale oder Webhook-Event
 
     @property
     def is_on(self) -> bool:
@@ -103,7 +100,7 @@ class WortuhrMainLight(LightEntity, RestoreEntity):
     @property
     def brightness(self) -> int | None:
         return self._brightness
-    
+
     @property
     def rgb_color(self) -> tuple[int, int, int] | None:
         """Gibt die aktuell gesetzte RGB-Farbe an Home Assistant zurück."""
@@ -118,7 +115,7 @@ class WortuhrMainLight(LightEntity, RestoreEntity):
     @property
     def effect(self) -> str | None:
         """Gibt den aktuell aktiven Effekt/Modus zurück."""
-        return self._effect    
+        return self._effect
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Wortuhr einschalten, Helligkeit ändern oder Effekt wechseln."""
@@ -130,10 +127,12 @@ class WortuhrMainLight(LightEntity, RestoreEntity):
             if new_effect in MODE_OPTIONS:
                 self._effect = new_effect
                 mode_id = MODE_OPTIONS[new_effect]
-                _LOGGER.info("Wortuhr Effekt-Wechsel: %s (API Mode: %s)", new_effect, mode_id)
+                _LOGGER.info(
+                    "Wortuhr Effekt-Wechsel: %s (API Mode: %s)", new_effect, mode_id
+                )
                 # Setzt den ausgewählten API-Modus
                 await async_set_mode(self.hass, self._host, mode_id)
-        
+
         # Szenario B: Das Licht wurde einfach nur eingeschaltet (ohne Effekt-Wechsel)
         elif not kwargs:
             # Falls ein bestimmter Effekt gespeichert war, reaktivieren wir dessen Modus,
@@ -144,20 +143,24 @@ class WortuhrMainLight(LightEntity, RestoreEntity):
         # FARBWAHL VERARBEITEN
         if ATTR_RGB_COLOR in kwargs:
             requested_rgb = kwargs[ATTR_RGB_COLOR]
-            
+
             # Nutze den ausgelagerten Mapper für das euklidische Matching
-            color_name, color_id, matched_rgb = WortuhrColorMapper.find_closest_color(requested_rgb)
-            
-            # Wir speichern das exakt gematchte RGB-Tupel, damit das HA-UI auf den 
+            color_name, color_id, matched_rgb = WortuhrColorMapper.find_closest_color(
+                requested_rgb
+            )
+
+            # Wir speichern das exakt gematchte RGB-Tupel, damit das HA-UI auf den
             # Punkt "springt", den die Uhr real darstellen kann.
             self._rgb_color = matched_rgb
             self._color_name = color_name
-            
+
             _LOGGER.info(
-                "Wortuhr Farbe geändert: Wunsch-RGB=%s -> Gematcht auf: %s (API ID: %s)", 
-                requested_rgb, color_name, color_id
+                "Wortuhr Farbe geändert: Wunsch-RGB=%s -> Gematcht auf: %s (API ID: %s)",
+                requested_rgb,
+                color_name,
+                color_id,
             )
-            
+
             # Sendet den Farb-Index an die Uhr via commitSettings
             await async_set_setting(self.hass, self._host, "co", color_id)
 
@@ -172,8 +175,9 @@ class WortuhrMainLight(LightEntity, RestoreEntity):
                 # Wenn die Minutenpunkte-Lampe in HA ausgeschaltet ist, steuern wir sie mit
                 if minutes_state is not None and minutes_state.state == STATE_OFF:
                     _LOGGER.info(
-                        "Minuten Punkte (%s) sind ausgeschaltet. Hauptlicht übernimmt die Farbe (API ID: %s via 'cco')", 
-                        minutes_entry, color_id
+                        "Minuten Punkte (%s) sind ausgeschaltet. Hauptlicht übernimmt die Farbe (API ID: %s via 'cco')",
+                        minutes_entry,
+                        color_id,
                     )
                     await async_set_setting(self.hass, self._host, "cco", color_id)
 
@@ -182,11 +186,13 @@ class WortuhrMainLight(LightEntity, RestoreEntity):
             self._brightness = kwargs[ATTR_BRIGHTNESS]
 
         # Umrechnung des HA-Wertes (0-255) in Prozent (0-100)
-        pct_val = int(math.ceil(brightness_to_value(BRIGHTNESS_SCALE, self._brightness)))
+        pct_val = int(
+            math.ceil(brightness_to_value(BRIGHTNESS_SCALE, self._brightness))
+        )
 
         # Auf den nächsten Zehner runden
         pct_val = int(round(pct_val / 10.0) * 10)
-        
+
         # Grenzwerte absichern
         if pct_val < 10:
             pct_val = 10
@@ -194,9 +200,9 @@ class WortuhrMainLight(LightEntity, RestoreEntity):
             pct_val = 100
 
         _LOGGER.info(
-            "Wortuhr Helligkeitsänderung: HA-Wert=%s -> Berechneter API-Prozentwert=%s", 
-            self._brightness, 
-            pct_val
+            "Wortuhr Helligkeitsänderung: HA-Wert=%s -> Berechneter API-Prozentwert=%s",
+            self._brightness,
+            pct_val,
         )
 
         # Sendet die Helligkeit an das Gerät
