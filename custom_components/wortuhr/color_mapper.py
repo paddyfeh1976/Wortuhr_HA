@@ -1,6 +1,9 @@
 """Helper class to map arbitrary RGB colors to Wortuhr COLOR_OPTIONS."""
+
 from __future__ import annotations
+
 import math
+
 from .const import COLOR_OPTIONS
 
 # Definition von ungefähren RGB-Richtwerten für deine COLOR_OPTIONS-Namen
@@ -32,6 +35,7 @@ RGB_REFERENCE = {
     "Pink": (255, 192, 203),
 }
 
+
 class WortuhrColorMapper:
     """Maps continuous RGB colors to fixed device colors."""
 
@@ -39,13 +43,15 @@ class WortuhrColorMapper:
     def rgb_distance(rgb1: tuple[int, int, int], rgb2: tuple[int, int, int]) -> float:
         """Calculates the Euclidean distance between two colors."""
         return math.sqrt(
-            (rgb1[0] - rgb2[0]) ** 2 +
-            (rgb1[1] - rgb2[1]) ** 2 +
-            (rgb1[2] - rgb2[2]) ** 2
+            (rgb1[0] - rgb2[0]) ** 2
+            + (rgb1[1] - rgb2[1]) ** 2
+            + (rgb1[2] - rgb2[2]) ** 2
         )
 
     @classmethod
-    def find_closest_color(cls, target_rgb: tuple[int, int, int]) -> tuple[str, int, tuple[int, int, int]]:
+    def find_closest_color(
+        cls, target_rgb: tuple[int, int, int]
+    ) -> tuple[str, int, tuple[int, int, int]]:
         """
         Finds the closest available color option.
         Returns: (Color Name, API ID, Matched RGB Tuple)
@@ -57,7 +63,7 @@ class WortuhrColorMapper:
             # Überspringe Namen, die nicht in den echten COLOR_OPTIONS existieren
             if name not in COLOR_OPTIONS:
                 continue
-                
+
             distance = cls.rgb_distance(target_rgb, ref_rgb)
             if distance < min_distance:
                 min_distance = distance
@@ -65,5 +71,5 @@ class WortuhrColorMapper:
 
         api_id = COLOR_OPTIONS[closest_name]
         matched_rgb = RGB_REFERENCE[closest_name]
-        
+
         return closest_name, api_id, matched_rgb

@@ -1,8 +1,8 @@
 # Wortuhr Integration für Home Assistant
 
-![image](https://raw.githubusercontent.com/paddyfeh1976/Wortuhr/main/images/banner_klein.png)
+![image](https://raw.githubusercontent.com/paddyfeh1976/Wortuhr_HA/main/images/banner_klein.png)
 
-**Diese Projekt ist noch in der Entwicklung. Bitte nicht verwenden bzw. auf eigenes Risiko. Es erfolgt kein Support**
+**Dieses Projekt befindet sich noch in der Entwicklung. Verwendung erfolgt auf eigenes Risiko.**
 
 Eine vollständige Home Assistant Integration zur Steuerung der [Wortuhr](https://www.wortuhr.daniel-stingl.de/) über die HTTP-API.
 
@@ -26,7 +26,7 @@ Eine vollständige Home Assistant Integration zur Steuerung der [Wortuhr](https:
 
 1. Öffne Home Assistant → HACS
 2. Klicke auf **"Custom repositories"** (drei Punkte)
-3. Füge folgende URL ein: `https://github.com/pfehr/Wortuhr_HA`
+3. Füge folgende URL ein: `https://github.com/paddyfeh1976/Wortuhr_HA`
 4. Kategorie: **Integration**
 5. Suche nach **Wortuhr** und installiere die Integration
 6. Starte Home Assistant neu
@@ -149,6 +149,9 @@ Nach der Einrichtung stehen folgende Entitäten im Home Assistant zur Verfügung
 Die Light-Entitäten sind eng mit den Select-Entitäten verknüpft:
 - `wortuhr_minutes` wird über die Select-Entität `wortuhr_minute_led_change_select` gesteuert. Der Select entscheidet, ob die Minuten-LEDs wie Hauptfarbe, aus oder anders behandelt werden.
 - `wortuhr_background_light` ist mit `wortuhr_background_option` gekoppelt. Wenn die Hintergrund-Light eingeschaltet oder farblich angepasst wird, wird der zugehörige Hintergrund-Select passend synchronisiert.
+- Beim Einschalten oder Wechseln der Hintergrundfarbe wird `bgce=2` ("Immer") gesetzt.
+- Beim Ausschalten des Hintergrund-Lichts wird `bgce=0` ("Aus") gesetzt.
+- Die Hintergrundfarbe wird über `/BackgroundColor?bgcolor=RRGGBB` gesetzt, ohne `#`.
 
 Diese Verknüpfung ist wichtig, weil die Wortuhr-API die Beleuchtung über verschiedene Settings-Parameter steuert und die Selects dabei die zugehörigen Modi und Zustände festlegen.
 
@@ -249,6 +252,28 @@ script:
           brightness: 100  # 0-255
 ```
 
+### Hintergrundfarbe und Hintergrundmodus
+
+```yaml
+action:
+  - service: light.turn_on
+    target:
+      entity_id: light.wortuhr_background
+    data:
+      rgb_color: [26, 0, 188]
+```
+
+Der Hintergrundmodus kann unabhängig über den Select gesetzt werden:
+
+```yaml
+action:
+  - service: select.select_option
+    target:
+      entity_id: select.wortuhr_background
+    data:
+      option: "Immer"
+```
+
 ### Automatische Tagesgrüße
 
 ```yaml
@@ -275,7 +300,7 @@ automation:
 ## Tipps & erweiterte Konfiguration
 
 ### Farben-IDs (0-24)
-Die verfügbaren Farbnummern entsprechen den vordefinierten Farben der Wortuhr. Die genaue Farbzuordnung kann je nach Firmware unterschiedlich sein. Experimen Sie, um die Farben zu finden, die Ihnen gefallen!
+Die verfügbaren Farbnummern entsprechen den vordefinierten Farben der Wortuhr. Die genaue Farbzuordnung kann je nach Firmware unterschiedlich sein. Experimentieren Sie, um die Farben zu finden, die Ihnen gefallen!
 
 ### Texte mit Sonderzeichen
 Die Integration unterstützt umlaute und Sonderzeichen. Beachten Sie jedoch:
@@ -359,11 +384,47 @@ automation:
 - [Home Assistant Services](https://www.home-assistant.io/docs/scripts/service-calls/)
 - [Home Assistant Automations](https://www.home-assistant.io/docs/automation/)
 
+## Tests und Entwicklung
+
+Die Python-Tests liegen im Verzeichnis `tests/` und können lokal ausgeführt werden:
+
+```powershell
+python -m unittest discover -s tests -p "test_*.py" -v
+```
+
+Mit Coverage-Messung und Mindestschwelle von 70 %:
+
+```powershell
+python -m pip install coverage
+python -m coverage erase
+python -m coverage run -m unittest discover -s tests -p "test_*.py" -v
+python -m coverage report
+```
+
+Die Konfiguration in `.coveragerc` misst Statements und Branches für `custom_components/wortuhr`. Aktuell liegt die Branch-/Statement-Coverage bei 98 %. Die CI-Schwelle beträgt 95 %. Die verbleibenden Zweige liegen vor allem in seltenen Restore-, Entitäts-Sync- und Fehlerpfaden.
+
+Für die empfohlenen Prüfungen werden zusätzlich [Ruff](https://docs.astral.sh/ruff/) und Python-Compile-All verwendet:
+
+```powershell
+python -m pip install ruff
+ruff check custom_components/wortuhr/light_background.py custom_components/wortuhr/select_background_option.py custom_components/wortuhr/text_background_color_picker.py tests/test_light_background.py tests/test_services.py
+ruff format --check custom_components/wortuhr/light_background.py custom_components/wortuhr/select_background_option.py custom_components/wortuhr/text_background_color_picker.py tests/test_light_background.py tests/test_services.py
+python -m compileall -q custom_components tests
+```
+
+GitHub Actions prüft bei Pushes und Pull Requests:
+
+- Unit-Tests mit Python 3.12 und 3.13
+- Python-Syntax und gezieltes Ruff-Linting
+- Formatierung der geänderten Python-Dateien
+- Home Assistant Hassfest
+- HACS-Integrationsvalidierung
+
 ## Support & Community
 
-- 🐛 **Bug-Reports**: [GitHub Issues](https://github.com/pfehr/Wortuhr_HA/issues)
-- 💡 **Feature-Requests**: [GitHub Issues](https://github.com/pfehr/Wortuhr_HA/issues)
-- 💬 **Diskussionen**: [GitHub Discussions](https://github.com/pfehr/Wortuhr_HA/discussions)
+- 🐛 **Bug-Reports**: [GitHub Issues](https://github.com/paddyfeh1976/Wortuhr_HA/issues)
+- 💡 **Feature-Requests**: [GitHub Issues](https://github.com/paddyfeh1976/Wortuhr_HA/issues)
+- 💬 **Diskussionen**: [GitHub Discussions](https://github.com/paddyfeh1976/Wortuhr_HA/discussions)
 - ⭐ **Gefällt dir die Integration?** Gib dem Repo einen Star auf GitHub!
 
 ## Lizenz
@@ -371,8 +432,8 @@ automation:
 MIT License
 
 
-### Firmware API notes: brightness and background color
+### Firmware-Hinweise: Helligkeit und Hintergrundfarbe
 
-For the tested firmware, setting `br` alone via `/commitSettings` stores the value but does not immediately update LED brightness. A manual brightness change must send `ab=0` together with `br`, e.g. `/commitSettings?ab=0&br=30`. This disables automatic brightness.
+Bei der getesteten Firmware speichert alleiniges `br` über `/commitSettings` den Wert, aktualisiert aber nicht sofort die LED-Helligkeit. Eine manuelle Helligkeitsänderung muss `ab=0` zusammen mit `br` senden, zum Beispiel `/commitSettings?ab=0&br=30`. Dadurch wird die automatische Helligkeit deaktiviert.
 
-For immediate background color changes, use `/BackgroundColor?bgcolor=008000` (six-digit RGB hex without `#`). The former `Bgc` parameter does not work. The tested alternative `/commitSettings?bgce=2&bgc=%23008000` also applies the color, but changes the background mode to **Immer**, so the integration uses the dedicated endpoint instead.
+Für sofortige Hintergrundfarbänderungen verwendet die Integration `/BackgroundColor?bgcolor=008000` mit einem sechsstelligen RGB-Hex-Wert ohne `#`. Der frühere Parameter `Bgc` funktioniert nicht. Die Alternative `/commitSettings?bgce=2&bgc=%23008000` setzt die Farbe ebenfalls, aktiviert dabei aber zugleich den Modus **Immer**. Deshalb verwendet die Integration den dedizierten Hintergrund-Endpunkt.

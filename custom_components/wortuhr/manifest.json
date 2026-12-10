@@ -1,11 +1,13 @@
 {
   "domain": "wortuhr",
   "name": "Wortuhr",
-  "version": "1.0.0",
-  "documentation": "",
-  "platforms": ["button", "select", "text", "switch", "light", "sensor", "notify"],
+  "codeowners": ["@paddyfeh1976"],
   "config_flow": true,
-  "codeowners": [],
+  "documentation": "https://github.com/paddyfeh1976/Wortuhr_HA",
+  "integration_type": "device",
   "iot_class": "local_polling",
-  "requirements": []
+  "issue_tracker": "https://github.com/paddyfeh1976/Wortuhr_HA/issues",
+  "quality_scale": "custom",
+  "requirements": [],
+  "version": "1.0.0"
 }

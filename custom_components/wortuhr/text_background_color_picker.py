@@ -1,4 +1,5 @@
 """Text entity used as Color Picker for Wortuhr background color."""
+
 from __future__ import annotations
 
 from homeassistant.components.text import TextEntity
@@ -10,6 +11,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN
 from .services import async_set_background_color
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -24,14 +26,17 @@ async def async_setup_entry(
         model="HTTP API",
         configuration_url=f"http://{host}",
     )
-    async_add_entities([WortuhrBackgroundColorPicker(hass, config_entry, device_info, host)])
+    async_add_entities(
+        [WortuhrBackgroundColorPicker(hass, config_entry, device_info, host)]
+    )
+
 
 class WortuhrBackgroundColorPicker(TextEntity):
     _attr_has_entity_name = True
     _attr_name = "Hintergrund Farbe"
     _attr_icon = "mdi:palette"
     _attr_entity_category = EntityCategory.CONFIG
-    
+
     def __init__(
         self,
         hass: HomeAssistant,
@@ -52,7 +57,8 @@ class WortuhrBackgroundColorPicker(TextEntity):
     async def async_set_value(self, value: str) -> None:
         # Falls der Picker den Wert ohne '#' liefert, fügen wir es an
         formatted_color = value if value.startswith("#") else f"#{value}"
-        
+        formatted_color = formatted_color.upper()
+
         await async_set_background_color(self.hass, self._host, formatted_color)
         self._value = formatted_color
         self.async_write_ha_state()

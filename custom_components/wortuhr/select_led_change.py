@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+from typing import ClassVar
+
 from homeassistant.components.select import SelectEntity
-from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.restore_state import RestoreEntity
 
-from .const import DOMAIN, LED_CHANGE_OPTIONS
+from .const import LED_CHANGE_OPTIONS
+from .helpers import build_device_info, restore_option
 from .services import async_set_setting
 
 
@@ -21,13 +24,7 @@ async def async_setup_entry(
 ) -> None:
     host = config_entry.data.get(CONF_HOST)
 
-    device_info = DeviceInfo(
-        identifiers={(DOMAIN, host)},
-        name="Wortuhr",
-        manufacturer="Wortuhr",
-        model="HTTP API",
-        configuration_url=f"http://{host}",
-    )
+    device_info = build_device_info(host)
 
     async_add_entities([WortuhrLedChangeSelect(hass, config_entry, device_info, host)])
 
@@ -35,7 +32,7 @@ async def async_setup_entry(
 class WortuhrLedChangeSelect(SelectEntity, RestoreEntity):
     _attr_has_entity_name = True
     _attr_name = "Led Farbwechsel"
-    _attr_options = list(LED_CHANGE_OPTIONS.keys())
+    _attr_options: ClassVar[list[str]] = list(LED_CHANGE_OPTIONS.keys())
     _attr_icon = "mdi:led-strip"
     _attr_entity_category = EntityCategory.CONFIG
 
@@ -56,16 +53,10 @@ class WortuhrLedChangeSelect(SelectEntity, RestoreEntity):
         """Wird aufgerufen, wenn die Entität zu Home Assistant hinzugefügt wurde."""
         # Wichtig: Immer die Basisklassen-Methode aufrufen
         await super().async_added_to_hass()
-        
+
         # 1. Letzten Status wiederherstellen (falls verfügbar)
         last_state = await self.async_get_last_state()
-        if last_state and last_state.state in self._attr_options:
-            self._current_option = last_state.state
-        else:
-            # Fallback, falls kein gültiger Status gefunden wurde
-            self._current_option = self._attr_options[0]
-
-        # 2. Hier könntest du auch z. B. Dispatcher-Signale oder Webhook-Event          
+        self._current_option = restore_option(last_state, self._attr_options)
 
     @property
     def current_option(self) -> str | None:

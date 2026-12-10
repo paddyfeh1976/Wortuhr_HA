@@ -1,0 +1,44 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install lint dependency
+        run: python -m pip install --disable-pip-version-check ruff coverage
+
+      - name: Compile Python sources
+        run: python -m compileall -q custom_components tests
+
+      - name: Check lint
+        run: ruff check custom_components/wortuhr/helpers.py custom_components/wortuhr/light_background.py custom_components/wortuhr/select_background_option.py custom_components/wortuhr/select_minute_led_change.py custom_components/wortuhr/select_led_change.py custom_components/wortuhr/select_led_color.py custom_components/wortuhr/select_minute_led_color.py custom_components/wortuhr/text_background_color_picker.py custom_components/wortuhr/color_mapper.py tests/test_light_background.py tests/test_services.py tests/test_color_mapper.py tests/test_platform_coverage.py
+
+      - name: Check formatting
+        run: ruff format --check custom_components/wortuhr/helpers.py custom_components/wortuhr/light_background.py custom_components/wortuhr/select_background_option.py custom_components/wortuhr/select_minute_led_change.py custom_components/wortuhr/select_led_change.py custom_components/wortuhr/select_led_color.py custom_components/wortuhr/select_minute_led_color.py custom_components/wortuhr/text_background_color_picker.py custom_components/wortuhr/color_mapper.py tests/test_light_background.py tests/test_services.py tests/test_color_mapper.py tests/test_platform_coverage.py
+
+      - name: Run unit tests with coverage
+        run: |
+          python -m coverage erase
+          python -m coverage run -m unittest discover -s tests -p "test_*.py" -v
+          python -m coverage report
