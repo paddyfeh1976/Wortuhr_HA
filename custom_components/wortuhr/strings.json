@@ -3,19 +3,138 @@
   "config": {
     "step": {
       "user": {
-        "title": "Wortuhr einrichten",
-        "description": "Verbindung zur Wortuhr herstellen",
+        "title": "Set up Wortuhr",
+        "description": "Connect to the Wortuhr",
         "data": {
-          "host": "IP-Adresse der Wortuhr",
-          "scan_interval": "Abfrageintervall (in Sekunden)"
+          "host": "IP address",
+          "scan_interval": "Update interval"
+        },
+        "data_description": {
+          "host": "IP address or hostname of the Wortuhr",
+          "scan_interval": "Data update interval in seconds"
         }
       }
     },
     "error": {
-      "cannot_connect": "Verbindung zur Wortuhr fehlgeschlagen"
+      "cannot_connect": "Failed to connect to the Wortuhr"
     },
     "abort": {
-      "already_configured": "Wortuhr ist bereits konfiguriert"
+      "already_configured": "This Wortuhr is already configured"
+    }
+  },
+  "entity": {
+    "button": {
+      "reboot": {"name": "Reboot"},
+      "wifi_reset": {"name": "Wi-Fi reset"},
+      "mp3_reset": {"name": "MP3 reset"},
+      "show_message": {"name": "Show message"},
+      "show_event": {"name": "Show event"}
+    },
+    "light": {
+      "main_light": {"name": "Clock"},
+      "minutes_light": {"name": "Minute dots"},
+      "background_light": {"name": "Background"}
+    },
+    "notify": {
+      "notify": {"name": "Wortuhr"}
+    },
+    "select": {
+      "background_option": {"name": "Background option"},
+      "event_pre_animation": {"name": "Pre-event animation"},
+      "event_post_animation": {"name": "Post-event animation"},
+      "led_change": {"name": "LED change"},
+      "led_color": {"name": "LED color"},
+      "message_text_color": {"name": "Message text color"},
+      "minute_led_change": {"name": "Minute LED change"},
+      "minute_led_color": {"name": "Minute LED color"},
+      "mode": {"name": "Mode"}
+    },
+    "switch": {
+      "automatic_brightness": {"name": "Automatic brightness"},
+      "show_it_is": {"name": "Show \"it is\""},
+      "power": {"name": "Power"}
+    },
+    "sensor": {
+      "wifi_rssi": {"name": "Wi-Fi signal strength"},
+      "wifi_bssid": {"name": "Wi-Fi BSSID"},
+      "time_starttime": {"name": "Clock start time"},
+      "system_board": {"name": "Board revision"},
+      "system_freeheap": {"name": "Free heap memory"},
+      "system_heapfragmentation": {"name": "Heap fragmentation"},
+      "ldr_brightness": {"name": "LED brightness"},
+      "ldr_value": {"name": "LDR raw sensor value"},
+      "bme280_temperature": {"name": "Indoor temperature"},
+      "bme280_humidity": {"name": "Indoor humidity"},
+      "bme280_pressure": {"name": "Absolute pressure"},
+      "bme280_pressure_rel": {"name": "Relative pressure"},
+      "bme280_pressure_diff": {"name": "Pressure trend"},
+      "openweather_temperature": {"name": "Outdoor temperature"},
+      "openweather_humidity": {"name": "Outdoor humidity"},
+      "openweather_pressure": {"name": "Outdoor pressure"},
+      "openweather_windspeed": {"name": "Wind speed"},
+      "sun_sunrise": {"name": "Sunrise"},
+      "sun_sunset": {"name": "Sunset"},
+      "system_version": {"name": "Firmware version"}
+    },
+    "text": {
+      "message_text": {"name": "Event/message text"},
+      "background_color": {"name": "Background color"}
+    }
+  },
+  "services": {
+    "show_text": {
+      "name": "Show text",
+      "description": "Shows text on the Wortuhr.",
+      "fields": {
+        "host": {"name": "Host", "description": "IP address or hostname of the Wortuhr."},
+        "text": {"name": "Text", "description": "Text to display."},
+        "color": {"name": "Color", "description": "Wortuhr color index."},
+        "buzzer": {"name": "Buzzer", "description": "Buzzer duration or mode."}
+      }
+    },
+    "show_event": {
+      "name": "Show event",
+      "description": "Shows an event animation with text.",
+      "fields": {
+        "text": {"name": "Text", "description": "Event text."},
+        "color": {"name": "Color", "description": "Wortuhr color index."},
+        "audio": {"name": "Audio", "description": "MP3 file ID."},
+        "preani": {"name": "Pre-animation", "description": "Animation before the text."},
+        "postani": {"name": "Post-animation", "description": "Animation after the text."}
+      }
+    },
+    "play_audio": {
+      "name": "Play audio",
+      "description": "Plays an MP3 file stored on the Wortuhr.",
+      "fields": {
+        "host": {"name": "Host", "description": "IP address or hostname."},
+        "soundfile": {"name": "Sound file", "description": "MP3 file ID."},
+        "volume": {"name": "Volume", "description": "Playback volume."}
+      }
+    },
+    "set_mode": {
+      "name": "Set mode",
+      "description": "Changes the Wortuhr display mode.",
+      "fields": {
+        "host": {"name": "Host", "description": "IP address or hostname."},
+        "mode": {"name": "Mode", "description": "Display mode ID."},
+        "sound": {"name": "Sound", "description": "Play a sound when changing mode."}
+      }
+    },
+    "reboot": {
+      "name": "Reboot",
+      "description": "Reboots the Wortuhr.",
+      "fields": {"host": {"name": "Host", "description": "IP address or hostname."}}
+    },
+    "wifi_reset": {
+      "name": "Reset Wi-Fi",
+      "description": "Resets the Wortuhr Wi-Fi configuration.",
+      "fields": {"host": {"name": "Host", "description": "IP address or hostname."}}
+    },
+    "mp3_reset": {
+      "name": "Reset MP3",
+      "description": "Resets the Wortuhr MP3 player.",
+      "fields": {"host": {"name": "Host", "description": "IP address or hostname."}}
     }
   }
 }

@@ -30,7 +30,7 @@ async def async_setup_entry(
 
 class WortuhrAutoBrightnessSwitch(SwitchEntity, RestoreEntity):
     _attr_has_entity_name = True
-    _attr_name = "Automatische Helligkeit"
+    _attr_translation_key = "automatic_brightness"
     _attr_icon = "mdi:brightness-auto"
     _attr_entity_category = EntityCategory.CONFIG
 

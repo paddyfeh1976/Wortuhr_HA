@@ -1,35 +1,41 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from typing import Any
 
 from homeassistant.components.sensor import (
+    SensorDeviceClass,
     SensorEntity,
     SensorEntityDescription,
-    SensorDeviceClass,
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
-    CONF_HOST, 
-    EntityCategory, 
-    PERCENTAGE, 
+    CONF_HOST,
+    PERCENTAGE,
     SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
-    UnitOfTemperature,
+    EntityCategory,
     UnitOfPressure,
     UnitOfSpeed,
+    UnitOfTemperature,
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity, DataUpdateCoordinator
+from homeassistant.helpers.update_coordinator import (
+    CoordinatorEntity,
+    DataUpdateCoordinator,
+)
 
 from .const import DOMAIN
+
 
 @dataclass(frozen=True, kw_only=True)
 class WortuhrSensorEntityDescription(SensorEntityDescription):
     """Beschreibungsklasse mit Value-Extractor Funktion."""
+
     value_fn: Callable[[dict[str, Any]], Any]
 
 
@@ -38,7 +44,7 @@ SENSOR_DESCRIPTIONS: tuple[WortuhrSensorEntityDescription, ...] = (
     # --- WIFI ---
     WortuhrSensorEntityDescription(
         key="wifi_rssi",
-        name="WLAN Signalstärke",
+        translation_key="wifi_rssi",
         native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
         device_class=SensorDeviceClass.SIGNAL_STRENGTH,
         state_class=SensorStateClass.MEASUREMENT,
@@ -47,169 +53,174 @@ SENSOR_DESCRIPTIONS: tuple[WortuhrSensorEntityDescription, ...] = (
     ),
     WortuhrSensorEntityDescription(
         key="wifi_bssid",
-        name="WLAN BSSID",
+        translation_key="wifi_bssid",
         entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False, # <--- HIER DEAKTIVIERT!
+        entity_registry_enabled_default=False,  # <--- HIER DEAKTIVIERT!
         value_fn=lambda data: data.get("wifi", {}).get("bssid"),
     ),
-# --- ZEITDATEN ---
+    # --- ZEITDATEN ---
     WortuhrSensorEntityDescription(
         key="time_starttime",
-        name="Uhr Startzeit",
+        translation_key="time_starttime",
         device_class=SensorDeviceClass.TIMESTAMP,
         entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False, # <--- HIER DEAKTIVIERT!
+        entity_registry_enabled_default=False,  # <--- HIER DEAKTIVIERT!
         # Konvertiert den Unix-Timestamp (Sekunden) in ein timezone-aware datetime Objekt
-        value_fn=lambda data: datetime.fromtimestamp(
-            data.get("time", {}).get("starttime"), timezone.utc
-        ) if data.get("time", {}).get("starttime") else None,
+        value_fn=lambda data: (
+            datetime.fromtimestamp(data.get("time", {}).get("starttime"), UTC)
+            if data.get("time", {}).get("starttime")
+            else None
+        ),
     ),
     # --- SYSTEM / HARDWARE ---
     WortuhrSensorEntityDescription(
         key="system_board",
-        name="Board Revision",
+        translation_key="system_board",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda data: data.get("system", {}).get("board"),
     ),
     WortuhrSensorEntityDescription(
         key="system_freeheap",
-        name="Freier Heap Speicher",
+        translation_key="system_freeheap",
         native_unit_of_measurement="B",
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False, # <--- HIER DEAKTIVIERT!
+        entity_registry_enabled_default=False,  # <--- HIER DEAKTIVIERT!
         value_fn=lambda data: data.get("system", {}).get("freeheap"),
     ),
     WortuhrSensorEntityDescription(
         key="system_heapfragmentation",
-        name="Heap Fragmentierung",
+        translation_key="system_heapfragmentation",
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False, # <--- HIER DEAKTIVIERT!
+        entity_registry_enabled_default=False,  # <--- HIER DEAKTIVIERT!
         value_fn=lambda data: data.get("system", {}).get("heapfragmentation"),
     ),
     # --- LDR (LICHTSENSOR) ---
     WortuhrSensorEntityDescription(
         key="ldr_brightness",
-        name="LED Helligkeit",
+        translation_key="ldr_brightness",
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda data: data.get("ldr", {}).get("brightness"),
     ),
     WortuhrSensorEntityDescription(
         key="ldr_value",
-        name="LDR Sensorwert RAW",
+        translation_key="ldr_value",
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False, # <--- HIER DEAKTIVIERT!
+        entity_registry_enabled_default=False,  # <--- HIER DEAKTIVIERT!
         value_fn=lambda data: data.get("ldr", {}).get("ldrvalue"),
     ),
     # --- BME280 INTERNER SENSOR ---
     WortuhrSensorEntityDescription(
         key="bme280_temperature",
-        name="Innentemperatur",
+        translation_key="bme280_temperature",
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
-        entity_registry_enabled_default=False, # <--- HIER DEAKTIVIERT!
+        entity_registry_enabled_default=False,  # <--- HIER DEAKTIVIERT!
         value_fn=lambda data: data.get("bme280", {}).get("temperature"),
     ),
     WortuhrSensorEntityDescription(
         key="bme280_humidity",
-        name="Innenluftfeuchtigkeit",
+        translation_key="bme280_humidity",
         native_unit_of_measurement=PERCENTAGE,
         device_class=SensorDeviceClass.HUMIDITY,
         state_class=SensorStateClass.MEASUREMENT,
-        entity_registry_enabled_default=False, # <--- HIER DEAKTIVIERT!
+        entity_registry_enabled_default=False,  # <--- HIER DEAKTIVIERT!
         value_fn=lambda data: data.get("bme280", {}).get("humidity"),
     ),
     WortuhrSensorEntityDescription(
         key="bme280_pressure",
-        name="Luftdruck (Absolut)",
+        translation_key="bme280_pressure",
         native_unit_of_measurement=UnitOfPressure.HPA,
         device_class=SensorDeviceClass.ATMOSPHERIC_PRESSURE,
         state_class=SensorStateClass.MEASUREMENT,
-        entity_registry_enabled_default=False, # <--- HIER DEAKTIVIERT!
+        entity_registry_enabled_default=False,  # <--- HIER DEAKTIVIERT!
         value_fn=lambda data: data.get("bme280", {}).get("pressure"),
     ),
     WortuhrSensorEntityDescription(
         key="bme280_pressure_rel",
-        name="Luftdruck (Relativ)",
+        translation_key="bme280_pressure_rel",
         native_unit_of_measurement=UnitOfPressure.HPA,
         device_class=SensorDeviceClass.ATMOSPHERIC_PRESSURE,
         state_class=SensorStateClass.MEASUREMENT,
-        entity_registry_enabled_default=False, # <--- HIER DEAKTIVIERT!
+        entity_registry_enabled_default=False,  # <--- HIER DEAKTIVIERT!
         value_fn=lambda data: data.get("bme280", {}).get("pressure_rel"),
     ),
     WortuhrSensorEntityDescription(
         key="bme280_pressure_diff",
-        name="Luftdruck Tendenz",
+        translation_key="bme280_pressure_diff",
         native_unit_of_measurement=UnitOfPressure.HPA,
         state_class=SensorStateClass.MEASUREMENT,
-        entity_registry_enabled_default=False, # <--- HIER DEAKTIVIERT!
+        entity_registry_enabled_default=False,  # <--- HIER DEAKTIVIERT!
         value_fn=lambda data: data.get("bme280", {}).get("pressure_diff"),
     ),
     # --- OPENWEATHERMAP SENSOR ---
     WortuhrSensorEntityDescription(
         key="openweather_temperature",
-        name="Außentemperatur (OWM)",
+        translation_key="openweather_temperature",
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
-        entity_registry_enabled_default=False, # <--- HIER DEAKTIVIERT!
+        entity_registry_enabled_default=False,  # <--- HIER DEAKTIVIERT!
         value_fn=lambda data: data.get("openweather", {}).get("temperature"),
     ),
     WortuhrSensorEntityDescription(
         key="openweather_humidity",
-        name="Außenluftfeuchtigkeit (OWM)",
+        translation_key="openweather_humidity",
         native_unit_of_measurement=PERCENTAGE,
         device_class=SensorDeviceClass.HUMIDITY,
         state_class=SensorStateClass.MEASUREMENT,
-        entity_registry_enabled_default=False, # <--- HIER DEAKTIVIERT!
+        entity_registry_enabled_default=False,  # <--- HIER DEAKTIVIERT!
         value_fn=lambda data: data.get("openweather", {}).get("humidity"),
     ),
     WortuhrSensorEntityDescription(
         key="openweather_pressure",
-        name="Luftdruck (OWM)",
+        translation_key="openweather_pressure",
         native_unit_of_measurement=UnitOfPressure.HPA,
         device_class=SensorDeviceClass.ATMOSPHERIC_PRESSURE,
         state_class=SensorStateClass.MEASUREMENT,
-        entity_registry_enabled_default=False, # <--- HIER DEAKTIVIERT!
+        entity_registry_enabled_default=False,  # <--- HIER DEAKTIVIERT!
         value_fn=lambda data: data.get("openweather", {}).get("pressure"),
     ),
     WortuhrSensorEntityDescription(
         key="openweather_windspeed",
-        name="Windgeschwindigkeit (OWM)",
+        translation_key="openweather_windspeed",
         native_unit_of_measurement=UnitOfSpeed.METERS_PER_SECOND,
         device_class=SensorDeviceClass.WIND_SPEED,
         state_class=SensorStateClass.MEASUREMENT,
-        entity_registry_enabled_default=False, # <--- HIER DEAKTIVIERT!
+        entity_registry_enabled_default=False,  # <--- HIER DEAKTIVIERT!
         value_fn=lambda data: data.get("openweather", {}).get("windspeed"),
     ),
     # --- SONNE ---
     WortuhrSensorEntityDescription(
         key="sun_sunrise",
-        name="Sonnenaufgang",
+        translation_key="sun_sunrise",
         device_class=SensorDeviceClass.TIMESTAMP,
-        entity_registry_enabled_default=False, # <--- HIER DEAKTIVIERT!
-        value_fn=lambda data: datetime.fromtimestamp(
-            data.get("sun", {}).get("sunrise"), timezone.utc
-        ) if data.get("sun", {}).get("sunrise") else None,
+        entity_registry_enabled_default=False,  # <--- HIER DEAKTIVIERT!
+        value_fn=lambda data: (
+            datetime.fromtimestamp(data.get("sun", {}).get("sunrise"), UTC)
+            if data.get("sun", {}).get("sunrise")
+            else None
+        ),
     ),
     WortuhrSensorEntityDescription(
         key="sun_sunset",
-        name="Sonnenuntergang",
+        translation_key="sun_sunset",
         device_class=SensorDeviceClass.TIMESTAMP,
-        entity_registry_enabled_default=False, # <--- HIER DEAKTIVIERT!
-        value_fn=lambda data: datetime.fromtimestamp(
-            data.get("sun", {}).get("sunset"), timezone.utc
-        ) if data.get("sun", {}).get("sunset") else None,
+        entity_registry_enabled_default=False,  # <--- HIER DEAKTIVIERT!
+        value_fn=lambda data: (
+            datetime.fromtimestamp(data.get("sun", {}).get("sunset"), UTC)
+            if data.get("sun", {}).get("sunset")
+            else None
+        ),
     ),
-
     WortuhrSensorEntityDescription(
         key="system_version",
-        name="Firmware Version",
+        translation_key="system_version",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda data: data.get("version"),
     ),
@@ -239,7 +250,7 @@ async def async_setup_entry(
         WortuhrSensorEntity(coordinator, description, device_info)
         for description in SENSOR_DESCRIPTIONS
     ]
-    
+
     async_add_entities(entities)
 
 

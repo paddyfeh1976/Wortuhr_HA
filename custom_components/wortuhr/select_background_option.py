@@ -37,7 +37,7 @@ async def async_setup_entry(
 
 class WortuhrBackgroundOptionSelect(SelectEntity, RestoreEntity):
     _attr_has_entity_name = True
-    _attr_name = "Hintergrund"
+    _attr_translation_key = "background_option"
     _attr_options: ClassVar[list[str]] = list(BACKGROUND_OPTIONS.keys())
     _attr_icon = "mdi:led-strip"
     _attr_entity_category = EntityCategory.CONFIG

@@ -1,0 +1,140 @@
+{
+  "title": "Wortuhr",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Wortuhr einrichten",
+        "description": "Verbindung zur Wortuhr herstellen",
+        "data": {
+          "host": "IP-Adresse",
+          "scan_interval": "Abfrageintervall"
+        },
+        "data_description": {
+          "host": "IP-Adresse oder Hostname der Wortuhr",
+          "scan_interval": "Datenabfrageintervall in Sekunden"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung zur Wortuhr fehlgeschlagen"
+    },
+    "abort": {
+      "already_configured": "Diese Wortuhr ist bereits konfiguriert"
+    }
+  },
+  "entity": {
+    "button": {
+      "reboot": {"name": "Neustart"},
+      "wifi_reset": {"name": "WLAN zurücksetzen"},
+      "mp3_reset": {"name": "MP3 zurücksetzen"},
+      "show_message": {"name": "Nachricht anzeigen"},
+      "show_event": {"name": "Event anzeigen"}
+    },
+    "light": {
+      "main_light": {"name": "Uhr"},
+      "minutes_light": {"name": "Minutenpunkte"},
+      "background_light": {"name": "Hintergrund"}
+    },
+    "notify": {
+      "notify": {"name": "Wortuhr"}
+    },
+    "select": {
+      "background_option": {"name": "Hintergrundoption"},
+      "event_pre_animation": {"name": "Voranimation"},
+      "event_post_animation": {"name": "Nachanimation"},
+      "led_change": {"name": "LED-Farbwechsel"},
+      "led_color": {"name": "LED-Farbe"},
+      "message_text_color": {"name": "Nachrichtentextfarbe"},
+      "minute_led_change": {"name": "Minuten-LED-Farbwechsel"},
+      "minute_led_color": {"name": "Minuten-LED-Farbe"},
+      "mode": {"name": "Modus"}
+    },
+    "switch": {
+      "automatic_brightness": {"name": "Automatische Helligkeit"},
+      "show_it_is": {"name": "„Es ist“ anzeigen"},
+      "power": {"name": "Ein/Aus"}
+    },
+    "sensor": {
+      "wifi_rssi": {"name": "WLAN-Signalstärke"},
+      "wifi_bssid": {"name": "WLAN-BSSID"},
+      "time_starttime": {"name": "Startzeit der Uhr"},
+      "system_board": {"name": "Board-Revision"},
+      "system_freeheap": {"name": "Freier Heap-Speicher"},
+      "system_heapfragmentation": {"name": "Heap-Fragmentierung"},
+      "ldr_brightness": {"name": "LED-Helligkeit"},
+      "ldr_value": {"name": "LDR-Rohwert"},
+      "bme280_temperature": {"name": "Innentemperatur"},
+      "bme280_humidity": {"name": "Innenluftfeuchtigkeit"},
+      "bme280_pressure": {"name": "Luftdruck absolut"},
+      "bme280_pressure_rel": {"name": "Luftdruck relativ"},
+      "bme280_pressure_diff": {"name": "Luftdrucktendenz"},
+      "openweather_temperature": {"name": "Außentemperatur"},
+      "openweather_humidity": {"name": "Außenluftfeuchtigkeit"},
+      "openweather_pressure": {"name": "Außenluftdruck"},
+      "openweather_windspeed": {"name": "Windgeschwindigkeit"},
+      "sun_sunrise": {"name": "Sonnenaufgang"},
+      "sun_sunset": {"name": "Sonnenuntergang"},
+      "system_version": {"name": "Firmware-Version"}
+    },
+    "text": {
+      "message_text": {"name": "Event-/Nachrichtentext"},
+      "background_color": {"name": "Hintergrundfarbe"}
+    }
+  },
+  "services": {
+    "show_text": {
+      "name": "Text anzeigen",
+      "description": "Zeigt Text auf der Wortuhr an.",
+      "fields": {
+        "host": {"name": "Host", "description": "IP-Adresse oder Hostname der Wortuhr."},
+        "text": {"name": "Text", "description": "Anzuzeigender Text."},
+        "color": {"name": "Farbe", "description": "Farbindex der Wortuhr."},
+        "buzzer": {"name": "Summer", "description": "Summerdauer oder -modus."}
+      }
+    },
+    "show_event": {
+      "name": "Event anzeigen",
+      "description": "Zeigt eine Eventanimation mit Text.",
+      "fields": {
+        "text": {"name": "Text", "description": "Eventtext."},
+        "color": {"name": "Farbe", "description": "Farbindex der Wortuhr."},
+        "audio": {"name": "Audio", "description": "MP3-Datei-ID."},
+        "preani": {"name": "Voranimation", "description": "Animation vor dem Text."},
+        "postani": {"name": "Nachanimation", "description": "Animation nach dem Text."}
+      }
+    },
+    "play_audio": {
+      "name": "Audio abspielen",
+      "description": "Spielt eine auf der Wortuhr gespeicherte MP3-Datei ab.",
+      "fields": {
+        "host": {"name": "Host", "description": "IP-Adresse oder Hostname."},
+        "soundfile": {"name": "Sounddatei", "description": "MP3-Datei-ID."},
+        "volume": {"name": "Lautstärke", "description": "Wiedergabelautstärke."}
+      }
+    },
+    "set_mode": {
+      "name": "Modus setzen",
+      "description": "Ändert den Wortuhr-Anzeigemodus.",
+      "fields": {
+        "host": {"name": "Host", "description": "IP-Adresse oder Hostname."},
+        "mode": {"name": "Modus", "description": "Anzeigemodus-ID."},
+        "sound": {"name": "Ton", "description": "Beim Moduswechsel einen Ton abspielen."}
+      }
+    },
+    "reboot": {
+      "name": "Neustart",
+      "description": "Startet die Wortuhr neu.",
+      "fields": {"host": {"name": "Host", "description": "IP-Adresse oder Hostname."}}
+    },
+    "wifi_reset": {
+      "name": "WLAN zurücksetzen",
+      "description": "Setzt die WLAN-Konfiguration der Wortuhr zurück.",
+      "fields": {"host": {"name": "Host", "description": "IP-Adresse oder Hostname."}}
+    },
+    "mp3_reset": {
+      "name": "MP3 zurücksetzen",
+      "description": "Setzt den MP3-Spieler der Wortuhr zurück.",
+      "fields": {"host": {"name": "Host", "description": "IP-Adresse oder Hostname."}}
+    }
+  }
+}

@@ -420,6 +420,10 @@ GitHub Actions prüft bei Pushes und Pull Requests:
 - Home Assistant Hassfest
 - HACS-Integrationsvalidierung
 
+## Lokalisierung
+
+Die Integration verwendet Home-Assistant-Entity-Übersetzungen. Englisch ist die Quellsprache in `strings.json`; deutsche Übersetzungen stehen in `translations/de.json`.
+
 ## Support & Community
 
 - 🐛 **Bug-Reports**: [GitHub Issues](https://github.com/paddyfeh1976/Wortuhr_HA/issues)

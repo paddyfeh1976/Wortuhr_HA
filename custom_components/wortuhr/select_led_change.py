@@ -31,7 +31,7 @@ async def async_setup_entry(
 
 class WortuhrLedChangeSelect(SelectEntity, RestoreEntity):
     _attr_has_entity_name = True
-    _attr_name = "Led Farbwechsel"
+    _attr_translation_key = "led_change"
     _attr_options: ClassVar[list[str]] = list(LED_CHANGE_OPTIONS.keys())
     _attr_icon = "mdi:led-strip"
     _attr_entity_category = EntityCategory.CONFIG

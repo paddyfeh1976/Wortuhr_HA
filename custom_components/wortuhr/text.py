@@ -39,7 +39,7 @@ class WortuhrMessageText(TextEntity):
     """Text entity to hold a message for show_text."""
 
     _attr_has_entity_name = True
-    _attr_name = "3. Event/Nachricht Text"
+    _attr_translation_key = "message_text"
     _attr_entity_category = EntityCategory.CONFIG
 
     def __init__(

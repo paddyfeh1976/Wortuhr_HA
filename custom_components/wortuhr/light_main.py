@@ -48,7 +48,7 @@ async def async_setup_entry(
 
 class WortuhrMainLight(LightEntity, RestoreEntity):
     _attr_has_entity_name = True
-    _attr_name = "Wortuhr"
+    _attr_translation_key = "main_light"
     _attr_color_mode = ColorMode.RGB
     _attr_supported_color_modes = {ColorMode.RGB}
     _attr_icon = "mdi:dots-square"

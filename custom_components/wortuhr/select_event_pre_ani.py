@@ -32,7 +32,7 @@ async def async_setup_entry(
 
 class WortuhrPreAnimationSelect(SelectEntity):
     _attr_has_entity_name = True
-    _attr_name = "1. Event Voranimation"
+    _attr_translation_key = "event_pre_animation"
     _attr_entity_category = EntityCategory.CONFIG
     _attr_options = list(EVENT_ANIMATION_OPTIONS.keys())
     _attr_icon = "mdi:animation-play"

@@ -139,6 +139,7 @@ def _install_homeassistant_stubs() -> None:
     class SensorEntityDescription:
         key: str
         name: str | None = None
+        translation_key: str | None = None
         native_unit_of_measurement: str | None = None
         device_class: str | None = None
         state_class: str | None = None

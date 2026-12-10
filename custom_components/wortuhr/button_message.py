@@ -30,7 +30,7 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry, asyn
 
 class WortuhrShowMessageButton(ButtonEntity):
     _attr_has_entity_name = True
-    _attr_name = "Nachricht anzeigen"
+    _attr_translation_key = "show_message"
     _attr_icon = "mdi:message-text"
 
     def __init__(self, hass: HomeAssistant, config_entry: ConfigEntry, device_info: DeviceInfo, host: str) -> None:

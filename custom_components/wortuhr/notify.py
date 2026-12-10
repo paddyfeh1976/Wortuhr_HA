@@ -30,7 +30,7 @@ class WortuhrNotificationEntity(NotifyEntity):
         self.hass = hass
         self._entry = entry
         self._host = entry.data.get(CONF_HOST, "")
-        self._attr_name = "Wortuhr"
+        self._attr_translation_key = "notify"
         self._attr_unique_id = f"{DOMAIN}_{entry.entry_id}_notify"
         self._attr_entity_id = f"notify.{DOMAIN}"
         self._attr_has_entity_name = True

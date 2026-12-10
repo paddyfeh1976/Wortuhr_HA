@@ -63,7 +63,7 @@ class WortuhrButton(ButtonEntity):
 class WortuhrRebootButton(WortuhrButton):
     """Button entity for rebooting Wortuhr."""
 
-    _attr_name = "Reboot"
+    _attr_translation_key = "reboot"
     _attr_icon = "mdi:restart"
     _attr_entity_category = EntityCategory.CONFIG
 
@@ -84,7 +84,7 @@ class WortuhrRebootButton(WortuhrButton):
 class WortuhrWiFiResetButton(WortuhrButton):
     """Button entity for WiFi reset."""
 
-    _attr_name = "WiFi Reset"
+    _attr_translation_key = "wifi_reset"
     _attr_icon = "mdi:wifi-remove"
     _attr_entity_category = EntityCategory.CONFIG
 
@@ -106,7 +106,7 @@ class WortuhrWiFiResetButton(WortuhrButton):
 class WortuhrMp3ResetButton(WortuhrButton):
     """Button entity for MP3 reset."""
 
-    _attr_name = "MP3 Reset"
+    _attr_translation_key = "mp3_reset"
     _attr_icon = "mdi:music-circle"
     _attr_entity_category = EntityCategory.CONFIG
 

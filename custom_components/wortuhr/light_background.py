@@ -44,7 +44,7 @@ async def async_setup_entry(
 
 class WortuhrBackgroundLight(LightEntity, RestoreEntity):
     _attr_has_entity_name = True
-    _attr_name = "Hintergrund"
+    _attr_translation_key = "background_light"
     _attr_icon = "mdi:led-strip"
 
     _attr_color_mode = ColorMode.RGB

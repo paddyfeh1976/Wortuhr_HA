@@ -32,7 +32,7 @@ async def async_setup_entry(
 
 class WortuhrMessageTextColorSelect(SelectEntity):
     _attr_has_entity_name = True
-    _attr_name = "2. Event/Nachricht Textfarbe"
+    _attr_translation_key = "message_text_color"
     _attr_entity_category = EntityCategory.CONFIG
     _attr_options = list(COLOR_OPTIONS.keys())
     _attr_icon = "mdi:format-color-text"
