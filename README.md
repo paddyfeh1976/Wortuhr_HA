@@ -146,6 +146,24 @@ Nach der Einrichtung stehen folgende Entitäten im Home Assistant zur Verfügung
 - `Wortuhr WiFi Reset` - Setzt die WiFi-Konfiguration zurück
 - `Wortuhr MP3 Reset` - Setzt den MP3-Player zurück
 - `Wortuhr Nachricht anzeigen` - Zeigt die konfigurierte Nachricht an
+- `Wortuhr Event anzeigen` - Zeigt die konfigurierte Nachricht mit Animationen an
+- `Wortuhr Nachricht oder Event senden` - Sendet Text oder, bei gewählter Vor- oder Nachanimation, ein Event
+
+### Lovelace-Karte zum Senden einer Nachricht oder eines Events
+
+Die kombinierte Karte öffnet beim Antippen einen Dialog für Text, Farbe und
+Animationen. Wenn mindestens eine Animation ausgewählt ist, wird ein Event
+gesendet; ohne Animation wird nur der Text angezeigt. Die Eingaben werden auch
+in den bestehenden Text- und Select-Entitäten gespeichert. Die bisherigen
+Buttons bleiben verfügbar.
+
+Füge in einem Dashboard eine manuelle Karte hinzu und ersetze `button.example`
+durch die Entity-ID von **Wortuhr Nachricht oder Event senden**:
+
+```yaml
+type: custom:wortuhr-message-card
+entity: button.example
+```
 
 ### 📋 Select-Entitäten
 - `Wortuhr LED Farbwechsel` - Effekt für LED-Farbwechsel

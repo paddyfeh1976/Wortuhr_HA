@@ -29,7 +29,8 @@
       "wifi_reset": {"name": "WLAN zurücksetzen"},
       "mp3_reset": {"name": "MP3 zurücksetzen"},
       "show_message": {"name": "Nachricht anzeigen"},
-      "show_event": {"name": "Event anzeigen"}
+      "show_event": {"name": "Event anzeigen"},
+      "show_message_or_event": {"name": "Nachricht oder Event senden"}
     },
     "light": {
       "main_light": {"name": "Uhr"},

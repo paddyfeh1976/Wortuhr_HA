@@ -1,12 +1,18 @@
 from dataclasses import dataclass
+from pathlib import Path
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_SCAN_INTERVAL, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
+from .const import DOMAIN
 from .coordinator import WortuhrCoordinator
 from .services import async_setup_services
+
+_CARD_URL = f"/{DOMAIN}/{DOMAIN}-message-card.js"
+_CARD_PATH = Path(__file__).parent / "www" / f"{DOMAIN}-message-card.js"
+_CARD_REGISTERED = f"{DOMAIN}_frontend_card_registered"
 
 
 @dataclass
@@ -31,6 +37,13 @@ PLATFORMS = [
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     """Set up the Wortuhr integration services."""
+    if not hass.data.get(_CARD_REGISTERED):
+        from homeassistant.components.frontend import add_extra_js_url
+
+        hass.http.register_static_path(_CARD_URL, str(_CARD_PATH), False)
+        add_extra_js_url(hass, _CARD_URL)
+        hass.data[_CARD_REGISTERED] = True
+
     await async_setup_services(hass)
     return True
 

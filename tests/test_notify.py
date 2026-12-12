@@ -101,6 +101,10 @@ def _install_homeassistant_stubs() -> None:
         pass
 
     notify.NotifyEntity = NotifyEntity
+    frontend = types.ModuleType("homeassistant.components.frontend")
+    frontend.add_extra_js_url = lambda hass, url: hass.data.setdefault(
+        "extra_js_urls", []
+    ).append(url)
 
     sys.modules.setdefault("homeassistant", homeassistant)
     sys.modules.setdefault("homeassistant.const", const)
@@ -117,6 +121,7 @@ def _install_homeassistant_stubs() -> None:
     sys.modules.setdefault(
         "homeassistant.components", types.ModuleType("homeassistant.components")
     )
+    sys.modules.setdefault("homeassistant.components.frontend", frontend)
     sys.modules.setdefault("homeassistant.components.notify", notify)
 
 

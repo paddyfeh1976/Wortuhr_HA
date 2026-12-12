@@ -29,7 +29,8 @@
       "wifi_reset": {"name": "Wi-Fi reset"},
       "mp3_reset": {"name": "MP3 reset"},
       "show_message": {"name": "Show message"},
-      "show_event": {"name": "Show event"}
+      "show_event": {"name": "Show event"},
+      "show_message_or_event": {"name": "Send message or event"}
     },
     "light": {
       "main_light": {"name": "Clock"},

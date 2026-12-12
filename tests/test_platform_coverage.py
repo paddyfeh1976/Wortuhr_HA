@@ -101,6 +101,11 @@ def _install_homeassistant_stubs() -> None:
         "homeassistant.components",
         types.ModuleType("homeassistant.components"),
     )
+    frontend = types.ModuleType("homeassistant.components.frontend")
+    frontend.add_extra_js_url = lambda hass, url: hass.data.setdefault(
+        "extra_js_urls", []
+    ).append(url)
+    sys.modules.setdefault("homeassistant.components.frontend", frontend)
 
     class BaseEntity:
         def __init__(self, *args, **kwargs):
@@ -304,6 +309,10 @@ class DummyEntry:
 class DummyHass:
     def __init__(self):
         self.states = SimpleNamespace(get=lambda entity_id: None)
+        self.registered_static_paths = []
+        self.http = SimpleNamespace(
+            register_static_path=lambda *args: self.registered_static_paths.append(args)
+        )
         self.services = SimpleNamespace(
             async_call=AsyncMock(),
             has_service=lambda domain, service: False,
@@ -618,6 +627,8 @@ class PlatformCoverageTests(unittest.IsolatedAsyncioTestCase):
                 await integration.async_setup(hass, {})
             result = await integration.async_setup_entry(hass, entry)
 
+        self.assertEqual(len(hass.registered_static_paths), 1)
+        self.assertEqual(len(hass.data["extra_js_urls"]), 1)
         self.assertTrue(result)
         self.assertIsInstance(entry.runtime_data, integration.WortuhrRuntimeData)
         self.assertIsInstance(
@@ -857,6 +868,91 @@ class PlatformCoverageTests(unittest.IsolatedAsyncioTestCase):
         reboot_mock.assert_awaited_once()
         wifi_mock.assert_awaited_once()
         mp3_mock.assert_awaited_once()
+
+    async def test_combined_message_button_sends_text_or_event(self):
+        from custom_components.wortuhr import button
+
+        hass = DummyHass()
+        entry = DummyEntry()
+        entity_ids = {
+            "wortuhr_message_text_entry-1": "text.wortuhr_message",
+            "wortuhr_message_color_select_entry-1": "select.wortuhr_color",
+            "wortuhr_pre_animation_select_entry-1": "select.wortuhr_pre_animation",
+            "wortuhr_post_animation_select_entry-1": "select.wortuhr_post_animation",
+        }
+        states = {
+            "text.wortuhr_message": SimpleNamespace(state="Morgen wird geleert"),
+            "select.wortuhr_color": SimpleNamespace(state="Gelb"),
+            "select.wortuhr_pre_animation": SimpleNamespace(state=" "),
+            "select.wortuhr_post_animation": SimpleNamespace(state=" "),
+        }
+        hass.states = SimpleNamespace(get=states.get)
+        entity = button.WortuhrShowMessageOrEventButton(
+            hass,
+            entry,
+            {},
+            "192.168.1.10",
+        )
+
+        with (
+            patch.object(
+                button,
+                "async_get_entity_id_by_unique_id",
+                side_effect=lambda hass, platform, unique_id: entity_ids.get(unique_id),
+            ),
+            patch.object(
+                button,
+                "async_show_text",
+                new=AsyncMock(),
+            ) as show_text,
+            patch.object(
+                button,
+                "async_show_event",
+                new=AsyncMock(),
+            ) as show_event,
+        ):
+            self.assertEqual(
+                entity.extra_state_attributes,
+                {
+                    "message_text_entity_id": "text.wortuhr_message",
+                    "message_color_entity_id": "select.wortuhr_color",
+                    "pre_animation_entity_id": "select.wortuhr_pre_animation",
+                    "post_animation_entity_id": "select.wortuhr_post_animation",
+                },
+            )
+            await entity.async_press()
+            show_text.assert_awaited_once_with(
+                hass, "192.168.1.10", "Morgen wird geleert", 5, 0
+            )
+            show_event.assert_not_awaited()
+
+            states["select.wortuhr_pre_animation"] = SimpleNamespace(state="HERZ")
+            show_text.reset_mock()
+            await entity.async_press()
+            show_event.assert_awaited_once_with(
+                hass,
+                "192.168.1.10",
+                "Morgen wird geleert",
+                5,
+                "HERZ",
+                "",
+                0,
+            )
+            show_text.assert_not_awaited()
+
+            states["select.wortuhr_pre_animation"] = SimpleNamespace(state=" ")
+            states["select.wortuhr_post_animation"] = SimpleNamespace(state="PACMAN")
+            show_event.reset_mock()
+            await entity.async_press()
+            show_event.assert_awaited_once_with(
+                hass,
+                "192.168.1.10",
+                "Morgen wird geleert",
+                5,
+                "",
+                "PACMAN",
+                0,
+            )
 
     async def test_switch_actions_and_restore_state(self):
         from custom_components.wortuhr.switch_automatic_brigthness import (
