@@ -3,6 +3,7 @@ import sys
 import types
 import unittest
 from dataclasses import dataclass
+from pathlib import Path
 from types import SimpleNamespace
 from typing import ClassVar
 from unittest.mock import AsyncMock, patch
@@ -106,6 +107,16 @@ def _install_homeassistant_stubs() -> None:
         "extra_js_urls", []
     ).append(url)
     sys.modules.setdefault("homeassistant.components.frontend", frontend)
+    http = types.ModuleType("homeassistant.components.http")
+
+    @dataclass
+    class StaticPathConfig:
+        url_path: str
+        path: str
+        cache_headers: bool = True
+
+    http.StaticPathConfig = StaticPathConfig
+    sys.modules.setdefault("homeassistant.components.http", http)
 
     class BaseEntity:
         def __init__(self, *args, **kwargs):
@@ -642,6 +653,39 @@ class PlatformCoverageTests(unittest.IsolatedAsyncioTestCase):
         hass.config_entries.async_unload_platforms = AsyncMock(return_value=False)
         unload_result = await integration.async_unload_entry(hass, entry)
         self.assertFalse(unload_result)
+
+    async def test_frontend_card_uses_async_static_path_api(self):
+        from homeassistant.components.http import StaticPathConfig
+
+        import custom_components.wortuhr as integration
+
+        hass = DummyHass()
+        register_static_paths = AsyncMock()
+        hass.http = SimpleNamespace(
+            async_register_static_paths=register_static_paths,
+        )
+
+        self.assertTrue(await integration.async_setup(hass, {}))
+
+        register_static_paths.assert_awaited_once()
+        (static_paths,) = register_static_paths.await_args.args
+        card_path = str(
+            Path(integration.__file__).parent / "www" / "wortuhr-message-card.js"
+        )
+        self.assertEqual(
+            static_paths,
+            [
+                StaticPathConfig(
+                    "/wortuhr/wortuhr-message-card.js",
+                    card_path,
+                    cache_headers=False,
+                )
+            ],
+        )
+        self.assertEqual(
+            hass.data["extra_js_urls"],
+            ["/wortuhr/wortuhr-message-card.js"],
+        )
 
     async def test_integration_api_error_is_wrapped(self):
         import custom_components.wortuhr as integration

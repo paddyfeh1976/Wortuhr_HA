@@ -15,6 +15,26 @@ _CARD_PATH = Path(__file__).parent / "www" / f"{DOMAIN}-message-card.js"
 _CARD_REGISTERED = f"{DOMAIN}_frontend_card_registered"
 
 
+async def _async_register_frontend_card(hass: HomeAssistant) -> None:
+    """Register the Lovelace card for supported Home Assistant HTTP APIs."""
+    if hass.data.get(_CARD_REGISTERED):
+        return
+
+    from homeassistant.components.frontend import add_extra_js_url
+
+    if hasattr(hass.http, "async_register_static_paths"):
+        from homeassistant.components.http import StaticPathConfig
+
+        await hass.http.async_register_static_paths(
+            [StaticPathConfig(_CARD_URL, str(_CARD_PATH), cache_headers=False)]
+        )
+    else:
+        hass.http.register_static_path(_CARD_URL, str(_CARD_PATH), False)
+
+    add_extra_js_url(hass, _CARD_URL)
+    hass.data[_CARD_REGISTERED] = True
+
+
 @dataclass
 class WortuhrRuntimeData:
     """Data available while a Wortuhr config entry is loaded."""
@@ -37,13 +57,7 @@ PLATFORMS = [
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     """Set up the Wortuhr integration services."""
-    if not hass.data.get(_CARD_REGISTERED):
-        from homeassistant.components.frontend import add_extra_js_url
-
-        hass.http.register_static_path(_CARD_URL, str(_CARD_PATH), False)
-        add_extra_js_url(hass, _CARD_URL)
-        hass.data[_CARD_REGISTERED] = True
-
+    await _async_register_frontend_card(hass)
     await async_setup_services(hass)
     return True
 
